@@ -1,0 +1,77 @@
+export type Segment = "SMB" | "Mid-Market" | "Enterprise";
+export type Industry = "HR/HCM" | "AI/DevTools" | "MarTech" | "FinTech" | "Other";
+export type SalesMotion = "Mostly outbound" | "Mixed inbound/outbound" | "Mostly inbound";
+
+export interface ChannelRates {
+  calls: number;
+  emails: number;
+  linkedin: number;
+  dropins: number;
+}
+
+export interface CalculatorInputs {
+  annualQuota: number;
+  acv: number;
+  oppToCloseRate: number;
+  meetingToOppRate: number;
+  pipelineCoverageMultiple: number;
+  salesCycleDays: number;
+  workingDaysPerWeek: number;
+  workingWeeksPerYear: number;
+  channelMix: ChannelRates;
+  segment: Segment;
+  industry: Industry;
+  salesMotion: SalesMotion;
+  useOverrides: boolean;
+  overrideBookingRates: ChannelRates;
+}
+
+export interface ChannelActivity {
+  meetingsPerWeek: number;
+  activityPerWeek: number;
+  activityPerDay: number;
+}
+
+export interface CalculatorOutputs {
+  revenue: { monthly: number; weekly: number };
+  closedWon: { perYear: number; perMonth: number; perWeek: number };
+  qualifiedOpps: {
+    dollarsPerYear: number;
+    countPerYear: number;
+    countPerMonth: number;
+    countPerWeek: number;
+  };
+  meetings: { perYear: number; perMonth: number; perWeek: number; perDay: number };
+  pipeline: {
+    monthlyDollars: number;
+    oppCount: number;
+    salesCycleWarning: boolean;
+    recommendedCoverage: number;
+  };
+  outbound: {
+    totalPerWeek: number;
+    totalPerDay: number;
+    channels: {
+      calls: ChannelActivity;
+      emails: ChannelActivity;
+      linkedin: ChannelActivity;
+      dropins: ChannelActivity;
+    };
+  };
+}
+
+export interface Preset {
+  id: string;
+  segment: Segment;
+  industry: Industry;
+  salesMotion: SalesMotion;
+  bookingRates: ChannelRates;
+  notes: string;
+}
+
+export interface Scenario {
+  id: string;
+  name: string;
+  createdAt: string;
+  inputs: CalculatorInputs;
+}
