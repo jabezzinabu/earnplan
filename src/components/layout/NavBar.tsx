@@ -1,8 +1,9 @@
 import { NavLink } from "@/components/NavLink";
-import { Calculator, Layers, SlidersHorizontal, User } from "lucide-react";
+import { Calculator, Layers, SlidersHorizontal, DollarSign, User } from "lucide-react";
 
 const links = [
   { to: "/", label: "Calculator", icon: Calculator },
+  { to: "/commission", label: "Commission", icon: DollarSign },
   { to: "/scenarios", label: "Scenarios", icon: Layers },
   { to: "/presets", label: "Presets", icon: SlidersHorizontal },
 ];

@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import ScenariosPage from "./pages/Scenarios";
 import PresetsPage from "./pages/Presets";
+import CommissionPage from "./pages/Commission";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -19,6 +20,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/scenarios" element={<ScenariosPage />} />
+          <Route path="/commission" element={<CommissionPage />} />
           <Route path="/presets" element={<PresetsPage />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
