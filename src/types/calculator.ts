@@ -76,3 +76,26 @@ export interface Scenario {
   createdAt: string;
   inputs: CalculatorInputs;
 }
+
+export interface CommissionTier {
+  minAttainment: number;
+  maxAttainment: number;
+  rate: number;
+}
+
+export interface CommissionPlan {
+  baseSalary: number;
+  ote: number;
+  model: "simple" | "tiered";
+  simpleRate: number;
+  tiers: CommissionTier[];
+  annualQuota: number;
+}
+
+export interface CommissionProjection {
+  attainment: number;
+  revenue: number;
+  variableComp: number;
+  totalComp: number;
+  effectiveRate: number;
+}
