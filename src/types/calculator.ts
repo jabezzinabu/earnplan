@@ -12,6 +12,7 @@ export interface ChannelRates {
 export interface CalculatorInputs {
   annualQuota: number;
   acv: number;
+  quotaAttainment: number;
   oppToCloseRate: number;
   meetingToOppRate: number;
   pipelineCoverageMultiple: number;

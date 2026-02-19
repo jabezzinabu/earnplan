@@ -15,17 +15,20 @@ export function calculate(inputs: CalculatorInputs): CalculatorOutputs {
     ? overrideBookingRates
     : getBookingRates(segment, industry, salesMotion);
 
+  // Effective quota (adjusted for attainment goal)
+  const effectiveQuota = annualQuota * (inputs.quotaAttainment || 1);
+
   // A) Revenue
-  const monthlyQuota = annualQuota / 12;
-  const weeklyQuota = annualQuota / workingWeeksPerYear;
+  const monthlyQuota = effectiveQuota / 12;
+  const weeklyQuota = effectiveQuota / workingWeeksPerYear;
 
   // B) Closed Won
-  const dealsPerYear = annualQuota / acv;
+  const dealsPerYear = effectiveQuota / acv;
   const dealsPerMonth = dealsPerYear / 12;
   const dealsPerWeek = dealsPerYear / workingWeeksPerYear;
 
   // C) Qualified Opps
-  const reqOppDollarsPerYear = annualQuota / oppToCloseRate;
+  const reqOppDollarsPerYear = effectiveQuota / oppToCloseRate;
   const reqOppCountPerYear = reqOppDollarsPerYear / acv;
   const reqOppCountPerMonth = reqOppCountPerYear / 12;
   const reqOppCountPerWeek = reqOppCountPerYear / workingWeeksPerYear;

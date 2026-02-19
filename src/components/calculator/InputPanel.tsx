@@ -6,7 +6,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
-import { Settings2, DollarSign, Percent, BarChart3, Phone, Mail, Linkedin, MapPin } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Settings2, DollarSign, Percent, BarChart3, Phone, Mail, Linkedin, MapPin, HelpCircle } from "lucide-react";
+import AttainmentSelector from "./AttainmentSelector";
 
 interface Props {
   inputs: CalculatorInputs;
@@ -94,7 +96,15 @@ export default function InputPanel({ inputs, onChange }: Props) {
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="input-group">
-            <Label>Annual Quota ($)</Label>
+            <Label className="flex items-center gap-1">
+              Annual Quota ($)
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <HelpCircle className="w-3 h-3 text-muted-foreground cursor-help" />
+                </TooltipTrigger>
+                <TooltipContent>Your total annual sales target in USD</TooltipContent>
+              </Tooltip>
+            </Label>
             <Input
               type="number"
               value={inputs.annualQuota}
@@ -102,13 +112,27 @@ export default function InputPanel({ inputs, onChange }: Props) {
             />
           </div>
           <div className="input-group">
-            <Label>Avg Deal / ACV ($)</Label>
+            <Label className="flex items-center gap-1">
+              Avg Deal / ACV ($)
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <HelpCircle className="w-3 h-3 text-muted-foreground cursor-help" />
+                </TooltipTrigger>
+                <TooltipContent>Average Contract Value per closed deal</TooltipContent>
+              </Tooltip>
+            </Label>
             <Input
               type="number"
               value={inputs.acv}
               onChange={(e) => setNum("acv", e.target.value)}
             />
           </div>
+        </div>
+        <div className="mt-3">
+          <AttainmentSelector
+            value={inputs.quotaAttainment}
+            onChange={(v) => set("quotaAttainment", v)}
+          />
         </div>
       </section>
 
