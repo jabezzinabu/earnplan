@@ -1,73 +1,47 @@
 
+## Segment-Aware Defaults + Streamlined Pipeline Section
 
-## Quota Attainment Selector + B2B SaaS UI Upgrade
+### What Changes
 
-### 1. Quota Attainment Feature
+**1. Auto-populate realistic defaults when segment changes**
 
-Add a "Quota Attainment Goal" input that multiplies all outputs by the selected percentage. This lets reps plan for overachievement (e.g., "What does my daily activity look like if I want to hit 125%?").
+When a user selects SMB, Mid-Market, or Enterprise, the following inputs will auto-update to segment-appropriate values (user can still override):
 
-**How it works:**
-- Dropdown with options: 100%, 125%, 150%, Custom
-- When "Custom" is selected, a number input appears for any percentage
-- A new field `quotaAttainment` (stored as decimal, e.g. 1.25) is added to `CalculatorInputs`
-- The `calculate()` function multiplies `annualQuota` by `quotaAttainment` before running all downstream math
-- The Executive Summary shows the attainment target as a badge (e.g., "Planning for 125%")
+| Input | SMB | Mid-Market | Enterprise |
+|-------|-----|------------|------------|
+| Annual Quota | $500K | $1M | $2.5M |
+| ACV | $15K | $50K | $150K |
+| Opp-to-Close Rate | 30% | 25% | 15% |
+| Meeting-to-Opp Rate | 60% | 50% | 35% |
+| Sales Cycle | 30 days | 60 days | 180 days (6 months) |
+| Pipeline Coverage | 3x | 3x | 4x |
+| Channel Mix (Calls/Email/LinkedIn/Drop-ins) | 45/25/15/15 | 40/30/20/10 | 20/30/40/10 |
 
-### 2. B2B SaaS UI Improvements
+This makes the tool immediately useful out of the box for each segment instead of always starting with the same numbers.
 
-Transform the current tool into something that looks like a polished internal platform:
+**2. Sales cycle input adapts to segment**
 
-**A. Navigation and Layout**
-- Add a proper top navigation bar with logo area, nav links (Calculator, Scenarios, Presets), and a user avatar placeholder
-- Add a sidebar option for future expansion (settings, team, etc.)
+- For Enterprise, the label changes to "Sales Cycle (months)" and accepts months (e.g., 6). Internally it converts to days (x30) for calculations.
+- For SMB and Mid-Market, it stays as "Sales Cycle (days)".
 
-**B. Scenario Management Upgrade**
-- Move scenarios from dialogs into a dedicated `/scenarios` page with a proper table view (name, quota, ACV, key metrics, created date, actions)
-- Add ability to duplicate a scenario
-- Keep quick-save from the calculator page
+**3. Remove Days/Week and Weeks/Year from the Pipeline & Cycle section**
 
-**C. Presets Admin Page**
-- Add a `/presets` route with an editable table of all booking rate presets
-- Columns: Segment, Industry, Sales Motion, Calls %, Emails %, LinkedIn %, Drop-ins %, Notes
-- Inline editing with save
+These two inputs will be moved to a collapsed "Advanced" section at the bottom of the input panel. Most users don't need to change them, and they add clutter. Defaults remain 5 days/week and 48 weeks/year.
 
-**D. Visual Polish**
-- Add subtle data visualization: a small donut chart in the Executive Summary showing channel mix breakdown
-- Progress-bar style indicators on key metrics (e.g., how many opps needed vs. created)
-- Better card hierarchy with section headers and dividers
-- Tooltip help icons next to key terms (ACV, Pipeline Coverage, etc.) for less experienced users
-- Add a "What-if" badge/indicator when attainment is above 100%
+**4. Additional recommendations being added**
 
-**E. Export and Sharing**
-- "Export as PDF" button (using browser print CSS)
-- "Share Link" that encodes inputs as URL parameters so a manager can send a pre-filled calculator link
+- **Segment change confirmation**: When switching segments, briefly flash a toast saying "Defaults updated for [Segment]" so the user knows values changed.
+- **Ramp indicator**: Add a small note in the Executive Summary when Enterprise is selected: "Note: With a 6-month sales cycle, expect 6+ months to first close from a cold start."
 
-### Technical Changes
+### Technical Details
 
-**Files to create:**
-- `src/pages/Scenarios.tsx` - Full scenarios list page
-- `src/pages/Presets.tsx` - Presets admin table page
-- `src/components/calculator/AttainmentSelector.tsx` - The new attainment dropdown + custom input
-- `src/components/layout/AppLayout.tsx` - Shared layout with nav bar
-- `src/components/layout/NavBar.tsx` - Top navigation component
+**Files modified:**
 
-**Files to modify:**
-- `src/types/calculator.ts` - Add `quotaAttainment: number` to `CalculatorInputs`
-- `src/lib/calculations.ts` - Multiply `annualQuota` by `quotaAttainment` at the start of `calculate()`
-- `src/pages/Index.tsx` - Add `quotaAttainment` to default inputs (default 1.0), integrate `AttainmentSelector`, wrap in `AppLayout`
-- `src/components/calculator/InputPanel.tsx` - Add the attainment selector in the Revenue section
-- `src/components/calculator/ExecutiveSummary.tsx` - Show attainment badge when above 100%
-- `src/App.tsx` - Add routes for `/scenarios` and `/presets`
-- `src/index.css` - Minor polish (better card shadows, hover states, nav styles)
+- `src/pages/Index.tsx` -- Add a `useEffect` that watches `inputs.segment` and updates defaults (quota, ACV, rates, cycle, mix) accordingly. Add segment-specific default maps.
+- `src/components/calculator/InputPanel.tsx` -- Change sales cycle label dynamically based on segment. Move Days/Week and Weeks/Year into a collapsible "Advanced Settings" section. Convert months-to-days for Enterprise.
+- `src/components/calculator/ExecutiveSummary.tsx` -- Add ramp time note for long sales cycles.
+- `src/lib/presets.ts` -- Export a `SEGMENT_DEFAULTS` map with the default input values per segment.
 
-**Default inputs change:**
-```
-quotaAttainment: 1.0  // 100% by default
-```
-
-**Calculation change (line 19 of calculations.ts):**
-```
-const effectiveQuota = annualQuota * (inputs.quotaAttainment || 1);
-// Then use effectiveQuota instead of annualQuota everywhere
-```
-
+**No changes to:**
+- `src/types/calculator.ts` -- `salesCycleDays` stays as days internally; the UI handles the conversion.
+- `src/lib/calculations.ts` -- No changes needed; it already works with days.
