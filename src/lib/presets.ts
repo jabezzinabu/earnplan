@@ -80,6 +80,44 @@ export const INDUSTRIES: Industry[] = ["HR/HCM", "AI/DevTools", "MarTech", "FinT
 export const SALES_MOTIONS: SalesMotion[] = ["Mostly outbound", "Mixed inbound/outbound", "Mostly inbound"];
 export const COVERAGE_OPTIONS = [2, 3, 4];
 
+export const SEGMENT_DEFAULTS: Record<Segment, {
+  annualQuota: number;
+  acv: number;
+  oppToCloseRate: number;
+  meetingToOppRate: number;
+  salesCycleDays: number;
+  pipelineCoverageMultiple: number;
+  channelMix: { calls: number; emails: number; linkedin: number; dropins: number };
+}> = {
+  SMB: {
+    annualQuota: 500_000,
+    acv: 15_000,
+    oppToCloseRate: 0.30,
+    meetingToOppRate: 0.60,
+    salesCycleDays: 30,
+    pipelineCoverageMultiple: 3,
+    channelMix: { calls: 45, emails: 25, linkedin: 15, dropins: 15 },
+  },
+  "Mid-Market": {
+    annualQuota: 1_000_000,
+    acv: 50_000,
+    oppToCloseRate: 0.25,
+    meetingToOppRate: 0.50,
+    salesCycleDays: 60,
+    pipelineCoverageMultiple: 3,
+    channelMix: { calls: 40, emails: 30, linkedin: 20, dropins: 10 },
+  },
+  Enterprise: {
+    annualQuota: 2_500_000,
+    acv: 150_000,
+    oppToCloseRate: 0.15,
+    meetingToOppRate: 0.35,
+    salesCycleDays: 180,
+    pipelineCoverageMultiple: 4,
+    channelMix: { calls: 20, emails: 30, linkedin: 40, dropins: 10 },
+  },
+};
+
 export const DEFAULT_BOOKING_RATES: ChannelRates = {
   calls: 0.02,
   emails: 0.008,

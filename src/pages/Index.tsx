@@ -1,12 +1,14 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { CalculatorInputs } from "@/types/calculator";
 import { calculate } from "@/lib/calculations";
+import { SEGMENT_DEFAULTS } from "@/lib/presets";
 import ExecutiveSummary from "@/components/calculator/ExecutiveSummary";
 import InputPanel from "@/components/calculator/InputPanel";
 import OutputPanel from "@/components/calculator/OutputPanel";
 import ScenarioBar from "@/components/calculator/ScenarioBar";
 import AppLayout from "@/components/layout/AppLayout";
 import { motion } from "framer-motion";
+import { toast } from "@/hooks/use-toast";
 
 const DEFAULT_INPUTS: CalculatorInputs = {
   annualQuota: 1_000_000,
@@ -29,6 +31,32 @@ const DEFAULT_INPUTS: CalculatorInputs = {
 export default function Index() {
   const [inputs, setInputs] = useState<CalculatorInputs>(DEFAULT_INPUTS);
   const outputs = useMemo(() => calculate(inputs), [inputs]);
+  const isFirstRender = useRef(true);
+
+  // Auto-populate segment defaults when segment changes
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    const defaults = SEGMENT_DEFAULTS[inputs.segment];
+    if (defaults) {
+      setInputs((prev) => ({
+        ...prev,
+        annualQuota: defaults.annualQuota,
+        acv: defaults.acv,
+        oppToCloseRate: defaults.oppToCloseRate,
+        meetingToOppRate: defaults.meetingToOppRate,
+        salesCycleDays: defaults.salesCycleDays,
+        pipelineCoverageMultiple: defaults.pipelineCoverageMultiple,
+        channelMix: { ...defaults.channelMix },
+      }));
+      toast({
+        title: `Defaults updated for ${inputs.segment}`,
+        description: "All inputs adjusted to segment benchmarks. You can still customize.",
+      });
+    }
+  }, [inputs.segment]);
 
   // Load scenario from Scenarios page navigation
   useEffect(() => {
@@ -57,7 +85,7 @@ export default function Index() {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.3 }}
         >
-          <ExecutiveSummary outputs={outputs} attainment={inputs.quotaAttainment} />
+          <ExecutiveSummary outputs={outputs} attainment={inputs.quotaAttainment} salesCycleDays={inputs.salesCycleDays} />
         </motion.div>
 
         {/* Calculator Split */}
