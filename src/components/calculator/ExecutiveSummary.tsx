@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 interface Props {
   outputs: CalculatorOutputs;
   attainment: number;
+  salesCycleDays?: number;
 }
 
 const metrics = [
@@ -40,17 +41,25 @@ const metrics = [
   },
 ];
 
-export default function ExecutiveSummary({ outputs, attainment }: Props) {
+export default function ExecutiveSummary({ outputs, attainment, salesCycleDays = 60 }: Props) {
+  const rampMonths = Math.round(salesCycleDays / 30);
+
   return (
     <div className="space-y-3">
-      {attainment > 1 && (
-        <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 flex-wrap">
+        {attainment > 1 && (
           <Badge className="bg-primary/20 text-primary border-primary/30 hover:bg-primary/20">
             <Rocket className="w-3 h-3 mr-1" />
             Planning for {(attainment * 100).toFixed(0)}% attainment
           </Badge>
-        </div>
-      )}
+        )}
+        {salesCycleDays >= 120 && (
+          <Badge variant="outline" className="text-muted-foreground border-muted-foreground/30">
+            <Calendar className="w-3 h-3 mr-1" />
+            {rampMonths}-month cycle — expect {rampMonths}+ months to first close from cold start
+          </Badge>
+        )}
+      </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {metrics.map((m, i) => (
           <motion.div

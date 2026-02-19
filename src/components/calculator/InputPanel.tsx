@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { CalculatorInputs, Segment, Industry, SalesMotion } from "@/types/calculator";
 import { SEGMENTS, INDUSTRIES, SALES_MOTIONS, COVERAGE_OPTIONS, getBookingRates } from "@/lib/presets";
 import { formatPercent } from "@/lib/calculations";
@@ -7,7 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Settings2, DollarSign, Percent, BarChart3, Phone, Mail, Linkedin, MapPin, HelpCircle } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Settings2, DollarSign, Percent, BarChart3, Phone, Mail, Linkedin, MapPin, HelpCircle, ChevronDown } from "lucide-react";
 import AttainmentSelector from "./AttainmentSelector";
 
 interface Props {
@@ -195,32 +197,59 @@ export default function InputPanel({ inputs, onChange }: Props) {
             </Select>
           </div>
           <div className="input-group">
-            <Label>Sales Cycle (days)</Label>
+            <Label className="flex items-center gap-1">
+              {inputs.segment === "Enterprise" ? "Sales Cycle (months)" : "Sales Cycle (days)"}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <HelpCircle className="w-3 h-3 text-muted-foreground cursor-help" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  {inputs.segment === "Enterprise"
+                    ? "Average months from opportunity to close"
+                    : "Average days from opportunity to close"}
+                </TooltipContent>
+              </Tooltip>
+            </Label>
             <Input
               type="number"
-              value={inputs.salesCycleDays}
-              onChange={(e) => setNum("salesCycleDays", e.target.value)}
+              value={inputs.segment === "Enterprise" ? Math.round(inputs.salesCycleDays / 30) : inputs.salesCycleDays}
+              onChange={(e) => {
+                const n = parseFloat(e.target.value);
+                if (!isNaN(n)) {
+                  set("salesCycleDays", inputs.segment === "Enterprise" ? Math.round(n * 30) : n);
+                }
+              }}
             />
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3 mt-3">
-          <div className="input-group">
-            <Label>Days / Week</Label>
-            <Input
-              type="number"
-              value={inputs.workingDaysPerWeek}
-              onChange={(e) => setNum("workingDaysPerWeek", e.target.value)}
-            />
-          </div>
-          <div className="input-group">
-            <Label>Weeks / Year</Label>
-            <Input
-              type="number"
-              value={inputs.workingWeeksPerYear}
-              onChange={(e) => setNum("workingWeeksPerYear", e.target.value)}
-            />
-          </div>
-        </div>
+
+        {/* Advanced Settings (collapsed) */}
+        <Collapsible className="mt-3">
+          <CollapsibleTrigger className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
+            <ChevronDown className="w-3 h-3" />
+            Advanced Settings
+          </CollapsibleTrigger>
+          <CollapsibleContent className="pt-2">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="input-group">
+                <Label>Days / Week</Label>
+                <Input
+                  type="number"
+                  value={inputs.workingDaysPerWeek}
+                  onChange={(e) => setNum("workingDaysPerWeek", e.target.value)}
+                />
+              </div>
+              <div className="input-group">
+                <Label>Weeks / Year</Label>
+                <Input
+                  type="number"
+                  value={inputs.workingWeeksPerYear}
+                  onChange={(e) => setNum("workingWeeksPerYear", e.target.value)}
+                />
+              </div>
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
       </section>
 
       <Separator className="opacity-30" />
