@@ -146,17 +146,6 @@ export default function InputPanel({ inputs, onChange }: Props) {
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="input-group">
-            <Label>Opp → Close (%)</Label>
-            <Input
-              type="number"
-              value={(inputs.oppToCloseRate * 100).toFixed(0)}
-              onChange={(e) => {
-                const n = parseFloat(e.target.value);
-                if (!isNaN(n)) set("oppToCloseRate", n / 100);
-              }}
-            />
-          </div>
-          <div className="input-group">
             <Label>Meeting → Opp (%)</Label>
             <Input
               type="number"
@@ -164,6 +153,17 @@ export default function InputPanel({ inputs, onChange }: Props) {
               onChange={(e) => {
                 const n = parseFloat(e.target.value);
                 if (!isNaN(n)) set("meetingToOppRate", n / 100);
+              }}
+            />
+          </div>
+          <div className="input-group">
+            <Label>Opp → Close (%)</Label>
+            <Input
+              type="number"
+              value={(inputs.oppToCloseRate * 100).toFixed(0)}
+              onChange={(e) => {
+                const n = parseFloat(e.target.value);
+                if (!isNaN(n)) set("oppToCloseRate", n / 100);
               }}
             />
           </div>
