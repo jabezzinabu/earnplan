@@ -1,10 +1,12 @@
 import { motion } from "framer-motion";
 import { CalculatorOutputs } from "@/types/calculator";
-import { formatCurrency, formatNumber } from "@/lib/calculations";
-import { TrendingUp, Target, Calendar, Zap } from "lucide-react";
+import { formatNumber } from "@/lib/calculations";
+import { TrendingUp, Target, Calendar, Zap, Rocket } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 interface Props {
   outputs: CalculatorOutputs;
+  attainment: number;
 }
 
 const metrics = [
@@ -38,26 +40,36 @@ const metrics = [
   },
 ];
 
-export default function ExecutiveSummary({ outputs }: Props) {
+export default function ExecutiveSummary({ outputs, attainment }: Props) {
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      {metrics.map((m, i) => (
-        <motion.div
-          key={m.label}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: i * 0.05 }}
-          className={`glass-card p-4 ${m.glowClass}`}
-        >
-          <div className="flex items-center gap-2 mb-2">
-            <m.icon className={`w-4 h-4 ${m.colorClass}`} />
-            <span className="metric-label">{m.label}</span>
-          </div>
-          <div className={`metric-value-lg ${m.colorClass}`}>
-            {m.getValue(outputs)}
-          </div>
-        </motion.div>
-      ))}
+    <div className="space-y-3">
+      {attainment > 1 && (
+        <div className="flex items-center gap-2">
+          <Badge className="bg-primary/20 text-primary border-primary/30 hover:bg-primary/20">
+            <Rocket className="w-3 h-3 mr-1" />
+            Planning for {(attainment * 100).toFixed(0)}% attainment
+          </Badge>
+        </div>
+      )}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {metrics.map((m, i) => (
+          <motion.div
+            key={m.label}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.05 }}
+            className={`glass-card p-4 ${m.glowClass}`}
+          >
+            <div className="flex items-center gap-2 mb-2">
+              <m.icon className={`w-4 h-4 ${m.colorClass}`} />
+              <span className="metric-label">{m.label}</span>
+            </div>
+            <div className={`metric-value-lg ${m.colorClass}`}>
+              {m.getValue(outputs)}
+            </div>
+          </motion.div>
+        ))}
+      </div>
     </div>
   );
 }

@@ -74,6 +74,11 @@
     @apply rounded-xl border;
     background: hsl(var(--glass));
     border-color: hsl(var(--glass-border));
+    transition: box-shadow 0.2s ease;
+  }
+
+  .glass-card:hover {
+    box-shadow: 0 0 0 1px hsl(var(--glass-border)), 0 4px 20px hsl(var(--background) / 0.5);
   }
 
   .metric-value {
