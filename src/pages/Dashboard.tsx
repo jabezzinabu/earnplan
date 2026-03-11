@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import AppLayout from "@/components/layout/AppLayout";
 import ExecutionPlanCard from "@/components/dashboard/ExecutionPlanCard";
@@ -7,7 +7,6 @@ import PaceTracker from "@/components/dashboard/PaceTracker";
 import ScenarioQuickView from "@/components/dashboard/ScenarioQuickView";
 import WeeklyInputModal from "@/components/dashboard/WeeklyInputModal";
 import { useAuth } from "@/contexts/AuthContext";
-import { useNavigate, Link } from "react-router-dom";
 import {
   loadProfile,
   loadWeeklyData,
