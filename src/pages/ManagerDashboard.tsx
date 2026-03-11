@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/dialog";
 import { Users, Lightbulb, Plus, UserPlus, TrendingUp } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { DashboardHeaderSkeleton, TeamTableSkeleton } from "@/components/ui/skeleton-cards";
 
 interface TeamMemberData {
   userId: string;
