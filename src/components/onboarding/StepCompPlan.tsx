@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import TierEditor from "@/components/commission/TierEditor";
 import { DollarSign } from "lucide-react";
+import { deriveCommissionRates } from "@/lib/commission";
 
 interface Props {
   plan: CommissionPlan;
@@ -15,8 +16,16 @@ const fmt$ = (v: number) => "$" + v.toLocaleString("en-US", { maximumFractionDig
 export default function StepCompPlan({ plan, onChange }: Props) {
   const variableTarget = plan.ote - plan.baseSalary;
 
-  const update = <K extends keyof CommissionPlan>(key: K, value: CommissionPlan[K]) =>
-    onChange({ ...plan, [key]: value });
+  const update = <K extends keyof CommissionPlan>(key: K, value: CommissionPlan[K]) => {
+    const updated = { ...plan, [key]: value };
+    // Auto-derive rates when base/OTE/quota change
+    if (key === "baseSalary" || key === "ote" || key === "annualQuota") {
+      const rates = deriveCommissionRates(updated.baseSalary, updated.ote, updated.annualQuota);
+      updated.simpleRate = rates.simpleRate;
+      updated.tiers = rates.tiers;
+    }
+    onChange(updated);
+  };
 
   return (
     <div className="space-y-6">

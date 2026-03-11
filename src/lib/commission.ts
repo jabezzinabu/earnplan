@@ -1,15 +1,26 @@
 import { CommissionPlan, CommissionProjection } from "@/types/calculator";
 
+export function deriveCommissionRates(baseSalary: number, ote: number, annualQuota: number) {
+  const variable = Math.max(0, ote - baseSalary);
+  const baseRate = annualQuota > 0 ? variable / annualQuota : 0;
+  return {
+    simpleRate: baseRate,
+    tiers: [
+      { minAttainment: 0, maxAttainment: 1.0, rate: baseRate },
+      { minAttainment: 1.0, maxAttainment: 1.25, rate: baseRate * 1.5 },
+      { minAttainment: 1.25, maxAttainment: Infinity, rate: baseRate * 2 },
+    ],
+  };
+}
+
+const defaultRates = deriveCommissionRates(75_000, 150_000, 1_000_000);
+
 export const DEFAULT_PLAN: CommissionPlan = {
   baseSalary: 75_000,
   ote: 150_000,
   model: "tiered",
-  simpleRate: 0.1,
-  tiers: [
-    { minAttainment: 0, maxAttainment: 1.0, rate: 0.08 },
-    { minAttainment: 1.0, maxAttainment: 1.25, rate: 0.12 },
-    { minAttainment: 1.25, maxAttainment: Infinity, rate: 0.16 },
-  ],
+  simpleRate: defaultRates.simpleRate,
+  tiers: defaultRates.tiers,
   annualQuota: 1_000_000,
 };
 
