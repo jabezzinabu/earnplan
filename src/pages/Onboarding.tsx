@@ -7,6 +7,8 @@ import { CommissionPlan, SalesAssumptions, EarnPlanProfile } from "@/types/calcu
 import { DEFAULT_PLAN } from "@/lib/commission";
 import { SEGMENT_DEFAULTS } from "@/lib/presets";
 import { reverseEngineerPlan, saveProfile } from "@/lib/income-plan";
+import { saveProfileToSupabase } from "@/lib/supabase-data";
+import { useAuth } from "@/contexts/AuthContext";
 import StepIncomeGoal from "@/components/onboarding/StepIncomeGoal";
 import StepCompPlan from "@/components/onboarding/StepCompPlan";
 import StepAssumptions from "@/components/onboarding/StepAssumptions";
@@ -30,6 +32,7 @@ const defaultAssumptions: SalesAssumptions = {
 
 export default function Onboarding() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [step, setStep] = useState(0);
   const [incomeGoal, setIncomeGoal] = useState(200_000);
   const [compPlan, setCompPlan] = useState<CommissionPlan>({ ...DEFAULT_PLAN });
@@ -47,9 +50,16 @@ export default function Onboarding() {
     return true;
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const profile: EarnPlanProfile = { incomeGoal, compPlan, assumptions };
+    // Always save to localStorage as fallback
     saveProfile(profile);
+
+    // If authenticated, also save to database
+    if (user) {
+      await saveProfileToSupabase(user.id, profile);
+    }
+
     toast({ title: "Plan saved!", description: "Your income plan is ready." });
     navigate("/dashboard");
   };
