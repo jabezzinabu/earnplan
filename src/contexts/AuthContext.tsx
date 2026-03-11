@@ -1,0 +1,96 @@
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import type { User, Session } from "@supabase/supabase-js";
+
+interface AuthContextValue {
+  user: User | null;
+  session: Session | null;
+  loading: boolean;
+  userRole: "rep" | "manager" | null;
+  profile: { display_name: string; email: string; avatar_url: string } | null;
+  signOut: () => Promise<void>;
+  setRole: (role: "rep" | "manager") => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextValue>({
+  user: null,
+  session: null,
+  loading: true,
+  userRole: null,
+  profile: null,
+  signOut: async () => {},
+  setRole: async () => {},
+});
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [userRole, setUserRole] = useState<"rep" | "manager" | null>(null);
+  const [profile, setProfile] = useState<AuthContextValue["profile"]>(null);
+
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (_event, session) => {
+        setSession(session);
+        setUser(session?.user ?? null);
+
+        if (session?.user) {
+          // Fetch profile and role with setTimeout to avoid deadlock
+          setTimeout(async () => {
+            const { data: profileData } = await supabase
+              .from("profiles")
+              .select("display_name, email, avatar_url")
+              .eq("user_id", session.user.id)
+              .single();
+            if (profileData) setProfile(profileData);
+
+            const { data: roleData } = await supabase
+              .from("user_roles")
+              .select("role")
+              .eq("user_id", session.user.id)
+              .single();
+            if (roleData) setUserRole(roleData.role as "rep" | "manager");
+          }, 0);
+        } else {
+          setProfile(null);
+          setUserRole(null);
+        }
+        setLoading(false);
+      }
+    );
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setUser(session?.user ?? null);
+      if (!session) setLoading(false);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    setUser(null);
+    setSession(null);
+    setProfile(null);
+    setUserRole(null);
+  };
+
+  const setRole = async (role: "rep" | "manager") => {
+    if (!user) return;
+    await supabase.from("user_roles").upsert(
+      { user_id: user.id, role },
+      { onConflict: "user_id,role" }
+    );
+    setUserRole(role);
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, session, loading, userRole, profile, signOut, setRole }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export const useAuth = () => useContext(AuthContext);
