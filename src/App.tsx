@@ -15,6 +15,7 @@ import Index from "./pages/Index";
 import ScenariosPage from "./pages/Scenarios";
 import PresetsPage from "./pages/Presets";
 import CommissionPage from "./pages/Commission";
+import SettingsPage from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
