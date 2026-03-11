@@ -181,11 +181,15 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Share section */}
-          <div className="mt-4 pt-4 border-t border-border/30 flex items-center gap-2">
+          {/* Share & Export section */}
+          <div className="mt-4 pt-4 border-t border-border/30 flex flex-wrap items-center gap-2">
             <Button variant="outline" size="sm" className="gap-1.5" onClick={handleShare}>
               <Share2 className="w-4 h-4" />
               Share Plan
+            </Button>
+            <Button variant="outline" size="sm" className="gap-1.5" onClick={handleExportCSV}>
+              <Download className="w-3.5 h-3.5" />
+              Export CSV
             </Button>
             {shareUrl && (
               <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -196,6 +200,16 @@ export default function Dashboard() {
                   {copied ? <Check className="w-4 h-4 text-primary" /> : <Copy className="w-4 h-4" />}
                 </Button>
               </div>
+            )}
+          </div>
+
+          {/* Sync Status */}
+          <div className="mt-3 pt-3 border-t border-border/20 flex items-center gap-2 text-xs text-muted-foreground">
+            <Plug className="w-3.5 h-3.5" />
+            {hasIntegrations ? (
+              <span>CRM integrations active · <Link to="/settings" className="text-primary hover:underline">Manage</Link></span>
+            ) : (
+              <span>No integrations connected · <Link to="/settings" className="text-primary hover:underline">Configure in Settings</Link></span>
             )}
           </div>
         </motion.div>
