@@ -130,7 +130,21 @@ export default function Dashboard() {
     toast({ title: "Week logged!", description: "Your pace has been updated." });
   };
 
-  const handleShare = async () => {
+  const handleExportCSV = () => {
+    if (profile && executionPlan) {
+      exportPlanCSV(profile, executionPlan);
+      toast({ title: "CSV exported!" });
+    }
+  };
+
+  const integrationSettings = (() => {
+    try {
+      const raw = localStorage.getItem("earnplan-settings");
+      return raw ? JSON.parse(raw).integrations : null;
+    } catch { return null; }
+  })();
+  const hasIntegrations = integrationSettings && Object.values(integrationSettings).some(Boolean);
+
     if (!user) {
       toast({ title: "Sign in required", description: "Sign in with Google to share your plan.", variant: "destructive" });
       return;
