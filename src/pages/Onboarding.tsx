@@ -9,13 +9,15 @@ import { SEGMENT_DEFAULTS } from "@/lib/presets";
 import { reverseEngineerPlan, saveProfile } from "@/lib/income-plan";
 import { saveProfileToSupabase } from "@/lib/supabase-data";
 import { useAuth } from "@/contexts/AuthContext";
+import { RealisticScenario } from "@/lib/assumption-coach";
 import StepIncomeGoal from "@/components/onboarding/StepIncomeGoal";
 import StepCompPlan from "@/components/onboarding/StepCompPlan";
 import StepAssumptions from "@/components/onboarding/StepAssumptions";
+import AssumptionCoach from "@/components/onboarding/AssumptionCoach";
 import StepPreview from "@/components/onboarding/StepPreview";
 import { toast } from "@/hooks/use-toast";
 
-const STEP_COUNT = 4;
+const STEP_COUNT = 5;
 
 const defaultAssumptions: SalesAssumptions = {
   acv: SEGMENT_DEFAULTS["Mid-Market"].acv,
@@ -50,15 +52,14 @@ export default function Onboarding() {
     if (step === 0) return incomeGoal > 0;
     if (step === 1) return compPlan.baseSalary > 0 && compPlan.ote > compPlan.baseSalary;
     if (step === 2) return assumptions.acv > 0 && assumptions.winRate > 0;
+    // Step 3 (AssumptionCoach) handles its own advancement
     return true;
   };
 
   const handleSave = async () => {
     const profile: EarnPlanProfile = { incomeGoal, compPlan, assumptions };
-    // Always save to localStorage as fallback
     saveProfile(profile);
 
-    // If authenticated, also save to database
     if (user) {
       await saveProfileToSupabase(user.id, profile);
     }
@@ -67,8 +68,22 @@ export default function Onboarding() {
     navigate("/dashboard");
   };
 
+  const handleApplyBenchmarks = (scenario: RealisticScenario) => {
+    setAssumptions((prev) => ({
+      ...prev,
+      winRate: scenario.winRate,
+      meetingToOppRate: scenario.meetingToOppRate,
+      acv: scenario.acv,
+      coverageMultiple: scenario.coverageMultiple,
+    }));
+    setStep(4); // Advance to Preview
+  };
+
   const next = () => setStep((s) => Math.min(s + 1, STEP_COUNT - 1));
   const prev = () => setStep((s) => Math.max(s - 1, 0));
+
+  // Steps 0-2 use standard nav, step 3 (coach) handles its own buttons, step 4 has Save
+  const showNavButtons = step !== 3;
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -112,6 +127,13 @@ export default function Onboarding() {
                 <StepAssumptions assumptions={assumptions} onChange={setAssumptions} />
               )}
               {step === 3 && (
+                <AssumptionCoach
+                  assumptions={assumptions}
+                  onContinue={() => setStep(4)}
+                  onApplyBenchmarks={handleApplyBenchmarks}
+                />
+              )}
+              {step === 4 && (
                 <StepPreview plan={executionPlan} />
               )}
             </motion.div>
@@ -120,30 +142,32 @@ export default function Onboarding() {
       </div>
 
       {/* Navigation buttons */}
-      <div className="border-t border-border/30 bg-background/80 backdrop-blur-lg">
-        <div className="max-w-lg mx-auto px-4 py-4 flex items-center justify-between">
-          <Button
-            variant="ghost"
-            onClick={step === 0 ? () => navigate("/") : prev}
-            className="gap-1"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            {step === 0 ? "Home" : "Back"}
-          </Button>
+      {showNavButtons && (
+        <div className="border-t border-border/30 bg-background/80 backdrop-blur-lg">
+          <div className="max-w-lg mx-auto px-4 py-4 flex items-center justify-between">
+            <Button
+              variant="ghost"
+              onClick={step === 0 ? () => navigate("/") : prev}
+              className="gap-1"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              {step === 0 ? "Home" : "Back"}
+            </Button>
 
-          {step < STEP_COUNT - 1 ? (
-            <Button onClick={next} disabled={!canAdvance()} className="gap-1">
-              Next
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          ) : (
-            <Button onClick={handleSave} className="gap-1">
-              <Save className="w-4 h-4" />
-              Save My Plan
-            </Button>
-          )}
+            {step < STEP_COUNT - 1 ? (
+              <Button onClick={next} disabled={!canAdvance()} className="gap-1">
+                Next
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            ) : (
+              <Button onClick={handleSave} className="gap-1">
+                <Save className="w-4 h-4" />
+                Save My Plan
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

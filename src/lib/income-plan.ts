@@ -64,7 +64,7 @@ export function reverseEngineerPlan(
   const dailyMeetings = assumptions.workingDaysPerWeek > 0
     ? weeklyMeetings / assumptions.workingDaysPerWeek
     : 0;
-  const monthlyPipeline = (compPlan.annualQuota / 12) * assumptions.coverageMultiple;
+  const monthlyPipeline = ((compPlan.annualQuota * requiredAttainment) / 12) * assumptions.coverageMultiple;
 
   return {
     incomeGoal,
