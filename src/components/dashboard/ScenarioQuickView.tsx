@@ -111,20 +111,24 @@ export default function ScenarioQuickView({ compPlan, assumptions, executionPlan
   }, [compPlan, assumptions, meetings, winRatePct, acv]);
 
   // Static preset scenarios
+  const savedWinRatePct = Math.round(assumptions.winRate * 100);
   const presets = useMemo(() => [
     {
       label: "+1 meeting/week",
       value: scenarioDelta(compPlan, assumptions, currentWeeklyMeetings, { meetingsDelta: 1 }),
+      apply: () => { setMeetings(currentWeeklyMeetings + 1); setWinRatePct(savedWinRatePct); setAcv(assumptions.acv); },
     },
     {
       label: "+5% win rate",
       value: scenarioDelta(compPlan, assumptions, currentWeeklyMeetings, { winRateDelta: 0.05 }),
+      apply: () => { setMeetings(currentWeeklyMeetings); setWinRatePct(savedWinRatePct + 5); setAcv(assumptions.acv); },
     },
     {
       label: "+$5K ACV",
       value: scenarioDelta(compPlan, assumptions, currentWeeklyMeetings, { acvDelta: 5000 }),
+      apply: () => { setMeetings(currentWeeklyMeetings); setWinRatePct(savedWinRatePct); setAcv(assumptions.acv + 5000); },
     },
-  ], [compPlan, assumptions, currentWeeklyMeetings]);
+  ], [compPlan, assumptions, currentWeeklyMeetings, savedWinRatePct]);
 
   const isModified = meetings !== currentWeeklyMeetings ||
     winRatePct !== Math.round(assumptions.winRate * 100) ||
@@ -204,7 +208,8 @@ export default function ScenarioQuickView({ compPlan, assumptions, executionPlan
             return (
               <div
                 key={s.label}
-                className="flex items-center justify-between py-1.5 border-b border-border/10 last:border-0"
+                onClick={s.apply}
+                className="flex items-center justify-between py-1.5 px-2 -mx-2 border-b border-border/10 last:border-0 cursor-pointer rounded hover:bg-secondary/30 transition-colors"
               >
                 <span className="text-xs text-muted-foreground">{s.label}</span>
                 <div className="flex items-center gap-2">
