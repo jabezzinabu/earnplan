@@ -1,7 +1,10 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, TrendingUp, Target, Calendar, Sparkles } from "lucide-react";
+import { ArrowRight, TrendingUp, Target, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
+import { lovable } from "@/integrations/lovable/index";
+import { useEffect } from "react";
 
 const DEMO_DATA = {
   incomeGoal: 200_000,
@@ -14,6 +17,29 @@ const DEMO_DATA = {
 
 export default function Landing() {
   const navigate = useNavigate();
+  const { user, userRole, loading } = useAuth();
+
+  // Redirect authenticated users
+  useEffect(() => {
+    if (!loading && user) {
+      if (!userRole) {
+        navigate("/select-role");
+      } else if (userRole === "manager") {
+        navigate("/manager");
+      } else {
+        navigate("/dashboard");
+      }
+    }
+  }, [user, userRole, loading, navigate]);
+
+  const handleGoogleSignIn = async () => {
+    const { error } = await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: window.location.origin,
+    });
+    if (error) {
+      console.error("Sign in error:", error);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -30,7 +56,7 @@ export default function Landing() {
             variant="ghost"
             size="sm"
             className="text-muted-foreground hover:text-foreground"
-            onClick={() => navigate("/get-started")}
+            onClick={handleGoogleSignIn}
           >
             Sign In with Google
           </Button>
@@ -132,7 +158,7 @@ export default function Landing() {
               variant="outline"
               size="lg"
               className="w-full sm:w-auto text-base"
-              onClick={() => navigate("/get-started")}
+              onClick={handleGoogleSignIn}
             >
               Sign In with Google
             </Button>

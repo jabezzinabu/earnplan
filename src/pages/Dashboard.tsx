@@ -6,6 +6,7 @@ import ExecutionPlanCard from "@/components/dashboard/ExecutionPlanCard";
 import PaceTracker from "@/components/dashboard/PaceTracker";
 import ScenarioQuickView from "@/components/dashboard/ScenarioQuickView";
 import WeeklyInputModal from "@/components/dashboard/WeeklyInputModal";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   loadProfile,
   loadWeeklyData,
@@ -15,7 +16,15 @@ import {
   calculatePaceStatus,
   formatDollar,
 } from "@/lib/income-plan";
-import { WeeklyPerformance, PaceStatus } from "@/types/calculator";
+import {
+  loadProfileFromSupabase,
+  loadWeeklyFromSupabase,
+  saveWeeklyToSupabase,
+  createSharedPlan,
+} from "@/lib/supabase-data";
+import { EarnPlanProfile, WeeklyPerformance, PaceStatus } from "@/types/calculator";
+import { Button } from "@/components/ui/button";
+import { Share2, Copy, Check } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
 const STATUS_CONFIG: Record<PaceStatus, { emoji: string; label: string; color: string }> = {
@@ -26,8 +35,41 @@ const STATUS_CONFIG: Record<PaceStatus, { emoji: string; label: string; color: s
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const profile = loadProfile();
-  const [weeklyData, setWeeklyData] = useState<WeeklyPerformance[]>(loadWeeklyData());
+  const { user } = useAuth();
+  const [profile, setProfile] = useState<EarnPlanProfile | null>(null);
+  const [weeklyData, setWeeklyData] = useState<WeeklyPerformance[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    loadData();
+  }, [user]);
+
+  const loadData = async () => {
+    setLoading(true);
+    let p: EarnPlanProfile | null = null;
+    let w: WeeklyPerformance[] = [];
+
+    if (user) {
+      p = await loadProfileFromSupabase(user.id);
+      w = await loadWeeklyFromSupabase(user.id);
+    }
+
+    // Fallback to localStorage
+    if (!p) {
+      p = loadProfile();
+      w = loadWeeklyData();
+    }
+
+    setProfile(p);
+    setWeeklyData(w);
+    setLoading(false);
+
+    if (!p) {
+      navigate("/get-started");
+    }
+  };
 
   const executionPlan = useMemo(
     () => profile ? reverseEngineerPlan(profile.incomeGoal, profile.compPlan, profile.assumptions) : null,
@@ -40,15 +82,18 @@ export default function Dashboard() {
   const status = profile ? calculatePaceStatus(projected, profile.incomeGoal) : "off-pace" as PaceStatus;
   const statusCfg = STATUS_CONFIG[status];
 
-  useEffect(() => {
-    if (!profile) {
-      navigate("/get-started");
-    }
-  }, [profile, navigate]);
+  if (loading) {
+    return (
+      <AppLayout>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <p className="text-muted-foreground">Loading your plan...</p>
+        </div>
+      </AppLayout>
+    );
+  }
 
   if (!profile || !executionPlan) return null;
 
-  // Current week data
   const thisWeek = weeklyData.length > 0 ? weeklyData[weeklyData.length - 1] : null;
 
   const paceItems = [
@@ -66,8 +111,7 @@ export default function Dashboard() {
     },
   ];
 
-  const handleWeeklyLog = (data: WeeklyPerformance) => {
-    // Replace if same week, otherwise append
+  const handleWeeklyLog = async (data: WeeklyPerformance) => {
     const idx = weeklyData.findIndex((w) => w.weekStart === data.weekStart);
     const updated = [...weeklyData];
     if (idx >= 0) {
@@ -77,7 +121,32 @@ export default function Dashboard() {
     }
     setWeeklyData(updated);
     saveWeeklyData(updated);
+
+    if (user) {
+      await saveWeeklyToSupabase(user.id, data);
+    }
+
     toast({ title: "Week logged!", description: "Your pace has been updated." });
+  };
+
+  const handleShare = async () => {
+    if (!user) {
+      toast({ title: "Sign in required", description: "Sign in with Google to share your plan.", variant: "destructive" });
+      return;
+    }
+    const token = await createSharedPlan(user.id, { profile, executionPlan });
+    if (token) {
+      const url = `${window.location.origin}/plan/${token}`;
+      setShareUrl(url);
+      toast({ title: "Share link created!" });
+    }
+  };
+
+  const handleCopy = async () => {
+    if (!shareUrl) return;
+    await navigator.clipboard.writeText(shareUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -109,6 +178,24 @@ export default function Dashboard() {
                 {statusCfg.emoji} {statusCfg.label}
               </p>
             </div>
+          </div>
+
+          {/* Share section */}
+          <div className="mt-4 pt-4 border-t border-border/30 flex items-center gap-2">
+            <Button variant="outline" size="sm" className="gap-1.5" onClick={handleShare}>
+              <Share2 className="w-4 h-4" />
+              Share Plan
+            </Button>
+            {shareUrl && (
+              <div className="flex items-center gap-2 flex-1 min-w-0">
+                <code className="text-xs text-muted-foreground truncate flex-1 bg-secondary/50 px-2 py-1 rounded">
+                  {shareUrl}
+                </code>
+                <Button variant="ghost" size="sm" onClick={handleCopy}>
+                  {copied ? <Check className="w-4 h-4 text-primary" /> : <Copy className="w-4 h-4" />}
+                </Button>
+              </div>
+            )}
           </div>
         </motion.div>
 
