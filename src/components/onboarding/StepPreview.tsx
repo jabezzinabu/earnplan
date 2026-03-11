@@ -7,13 +7,16 @@ interface Props {
 }
 
 export default function StepPreview({ plan }: Props) {
+  const monthlyDeals = plan.dealsRequired / 12;
+  const monthlyOpps = plan.oppsRequired / 12;
+
   const rows = [
-    { label: "Required Attainment", value: `${Math.round(plan.requiredAttainment * 100)}% of quota` },
-    { label: "Deals Required", value: Math.ceil(plan.dealsRequired).toString() },
-    { label: "Opportunities Needed", value: Math.ceil(plan.oppsRequired).toString() },
-    { label: "Meetings Needed", value: Math.ceil(plan.meetingsRequired).toString() },
-    { label: "Weekly Meetings", value: Math.ceil(plan.weeklyMeetings).toString() },
-    { label: "Meetings / Day", value: plan.dailyMeetings.toFixed(1) },
+    { label: "Required Attainment", value: `${Math.round(plan.requiredAttainment * 100)}% of quota`, bold: false },
+    { label: "Meetings / Day", value: plan.dailyMeetings.toFixed(1), bold: false },
+    { label: "Meetings / Week", value: Math.ceil(plan.weeklyMeetings).toString(), bold: true },
+    { label: "Opps / Month", value: monthlyOpps.toFixed(1), bold: false },
+    { label: "Deals / Month", value: monthlyDeals.toFixed(1), bold: true },
+    { label: "Monthly Pipeline", value: formatDollar(plan.monthlyPipeline), bold: false },
   ];
 
   return (
@@ -44,9 +47,16 @@ export default function StepPreview({ plan }: Props) {
         </h3>
 
         {rows.map((row) => (
-          <div key={row.label} className="flex items-center justify-between py-2">
+          <div
+            key={row.label}
+            className={`flex items-center justify-between py-2 ${
+              row.bold ? "bg-primary/5 -mx-2 px-2 rounded" : ""
+            }`}
+          >
             <span className="text-sm text-muted-foreground">{row.label}</span>
-            <span className="font-mono font-semibold text-foreground">{row.value}</span>
+            <span className={`font-mono font-semibold ${row.bold ? "text-primary" : "text-foreground"}`}>
+              {row.value}
+            </span>
           </div>
         ))}
 

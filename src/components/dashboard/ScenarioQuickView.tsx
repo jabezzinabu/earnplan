@@ -1,6 +1,6 @@
 import { CommissionPlan, SalesAssumptions } from "@/types/calculator";
-import { scenarioDelta, formatDollar } from "@/lib/income-plan";
-import { Sparkles } from "lucide-react";
+import { scenarioDelta, projectIncome, formatDollar } from "@/lib/income-plan";
+import { Sparkles, TrendingUp } from "lucide-react";
 
 interface Props {
   compPlan: CommissionPlan;
@@ -9,6 +9,8 @@ interface Props {
 }
 
 export default function ScenarioQuickView({ compPlan, assumptions, currentWeeklyMeetings }: Props) {
+  const baseline = projectIncome(compPlan, assumptions, currentWeeklyMeetings);
+
   const scenarios = [
     {
       label: "+1 meeting/week",
@@ -26,22 +28,35 @@ export default function ScenarioQuickView({ compPlan, assumptions, currentWeekly
 
   return (
     <div className="glass-card p-5">
-      <div className="flex items-center gap-2 mb-4">
+      <div className="flex items-center gap-2 mb-1">
         <Sparkles className="w-4 h-4 text-primary" />
-        <h3 className="section-title">Scenario Quick View</h3>
+        <h3 className="section-title">What If…</h3>
       </div>
+      <p className="text-xs text-muted-foreground mb-4">
+        Small changes, big impact on your{" "}
+        <span className="font-medium text-foreground">{formatDollar(baseline)}</span> baseline
+      </p>
       <div className="space-y-2">
-        {scenarios.map((s) => (
-          <div
-            key={s.label}
-            className="flex items-center justify-between py-2 border-b border-border/20 last:border-0"
-          >
-            <span className="text-sm text-muted-foreground">{s.label}</span>
-            <span className="text-sm font-semibold text-primary font-mono">
-              → {formatDollar(s.value)}
-            </span>
-          </div>
-        ))}
+        {scenarios.map((s) => {
+          const delta = s.value - baseline;
+          return (
+            <div
+              key={s.label}
+              className="flex items-center justify-between py-2 border-b border-border/20 last:border-0"
+            >
+              <span className="text-sm text-muted-foreground">{s.label}</span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-mono text-primary flex items-center gap-1">
+                  <TrendingUp className="w-3 h-3" />
+                  +{formatDollar(delta)}
+                </span>
+                <span className="text-xs text-muted-foreground font-mono">
+                  → {formatDollar(s.value)}
+                </span>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

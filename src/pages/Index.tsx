@@ -1,6 +1,9 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { CalculatorInputs } from "@/types/calculator";
 import { calculate } from "@/lib/calculations";
+import { loadProfile } from "@/lib/income-plan";
+import { loadProfileFromSupabase } from "@/lib/supabase-data";
+import { useAuth } from "@/contexts/AuthContext";
 import { SEGMENT_DEFAULTS } from "@/lib/presets";
 import ExecutiveSummary from "@/components/calculator/ExecutiveSummary";
 import InputPanel from "@/components/calculator/InputPanel";
@@ -29,9 +32,47 @@ const DEFAULT_INPUTS: CalculatorInputs = {
 };
 
 export default function Index() {
+  const { user } = useAuth();
   const [inputs, setInputs] = useState<CalculatorInputs>(DEFAULT_INPUTS);
+  const [compPlan, setCompPlan] = useState<CalculatorInputs["annualQuota"] | null>(null);
+  const [profileCompPlan, setProfileCompPlan] = useState<any>(null);
   const outputs = useMemo(() => calculate(inputs), [inputs]);
   const isFirstRender = useRef(true);
+  const profileLoaded = useRef(false);
+
+  // Load profile data to pre-populate and show income projection
+  useEffect(() => {
+    if (profileLoaded.current) return;
+    profileLoaded.current = true;
+
+    const loadProfileData = async () => {
+      let p = null;
+      if (user) {
+        p = await loadProfileFromSupabase(user.id);
+      }
+      if (!p) {
+        p = loadProfile();
+      }
+      if (p) {
+        setProfileCompPlan(p.compPlan);
+        setInputs((prev) => ({
+          ...prev,
+          annualQuota: p!.compPlan.annualQuota,
+          acv: p!.assumptions.acv,
+          oppToCloseRate: p!.assumptions.winRate,
+          meetingToOppRate: p!.assumptions.meetingToOppRate,
+          pipelineCoverageMultiple: p!.assumptions.coverageMultiple,
+          salesCycleDays: p!.assumptions.salesCycleDays,
+          workingDaysPerWeek: p!.assumptions.workingDaysPerWeek,
+          workingWeeksPerYear: p!.assumptions.workingWeeksPerYear,
+          segment: p!.assumptions.segment,
+          industry: p!.assumptions.industry,
+          salesMotion: p!.assumptions.salesMotion,
+        }));
+      }
+    };
+    loadProfileData();
+  }, [user]);
 
   // Auto-populate segment defaults when segment changes
   useEffect(() => {
@@ -85,7 +126,12 @@ export default function Index() {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.3 }}
         >
-          <ExecutiveSummary outputs={outputs} attainment={inputs.quotaAttainment} salesCycleDays={inputs.salesCycleDays} />
+          <ExecutiveSummary
+            outputs={outputs}
+            attainment={inputs.quotaAttainment}
+            salesCycleDays={inputs.salesCycleDays}
+            compPlan={profileCompPlan}
+          />
         </motion.div>
 
         {/* Calculator Split */}
