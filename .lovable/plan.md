@@ -1,112 +1,30 @@
 
-## Commission Calculator -- New Page
 
-Add a dedicated **Commission** page (`/commission`) that lets Rev Ops users model compensation plans and project earnings at different attainment levels. It reuses the existing calculator inputs/scenarios and adds commission-specific configuration.
+## Fix: What If Scenarios & Calculator-Dashboard Consistency
 
----
+### Problems
 
-### What the User Sees
+1. **What If deltas are wrong**: `ScenarioQuickView` calculates delta as `scenarioProjection - targetEarnings`. But `targetEarnings` ($200k) is the income goal, not the baseline projection from current meetings. Since `projectIncome` with `Math.ceil(weeklyMeetings)` returns more than $200k (due to accelerator tiers + ceiling rounding), the displayed delta is inflated. Both "+1 meeting" and "+5% win rate" show identical +$58,800 because the dominant factor is the gap between baseline projection and target, not the marginal change.
 
-**Commission Page Layout:**
-- **Left panel: Comp Plan Builder** -- configure the commission structure
-- **Right panel: Earnings Projections** -- see projected earnings at multiple attainment levels with charts
+   **Fix**: Compute `baseline = projectIncome(compPlan, assumptions, currentWeeklyMeetings)`, then `delta = scenario - baseline`. This shows the true marginal impact of each small change.
 
-**Comp Plan Builder inputs:**
-- Base Salary (annual, USD)
-- OTE (On-Target Earnings) -- auto-calculates variable component = OTE - Base
-- Commission Model toggle: **Simple %** or **Tiered Accelerators**
-- **Simple % mode:** Single commission rate (e.g., 10% of closed revenue)
-- **Tiered mode:** Editable tier table:
-  | Attainment Range | Commission Rate |
-  |-----------------|-----------------|
-  | 0% - 100%       | 8%              |
-  | 100% - 125%     | 12%             |
-  | 125%+           | 16%             |
-  - "Add Tier" button to add more rows
-- Quota and ACV pulled from the calculator (or overridable here)
-- Attainment slider from 50% to 200% to scrub projections in real-time
+2. **Calculator doesn't load attainment from profile**: `Index.tsx` loads quota, ACV, win rate, etc. from the profile but never sets `quotaAttainment` to the profile's required attainment. It defaults to `1.0` (100%), so the calculator shows different activity numbers than the dashboard (which derives attainment from the income goal). 
 
-**Earnings Projection panel:**
-- **Summary cards:** Total Comp (base + variable), Variable Earnings, Effective Rate, W2 Earnings
-- **Attainment comparison table:** Show projected earnings side-by-side at 75%, 100%, 125%, 150%, 175% attainment
-- **Earnings curve chart:** A line/area chart (using Recharts, already installed) showing total comp vs. attainment %, with the accelerator "kink points" visible for tiered plans
-- **Model comparison mode:** Toggle to overlay Simple vs. Tiered on the same chart to compare plans
-- Formulas shown as helper text (same pattern as calculator outputs)
+   **Fix**: After loading the profile, compute the required attainment using `solveForAttainment` and set `quotaAttainment` to that value. This way the calculator pre-populates to show the same numbers as the dashboard.
 
-**Nav update:** Add "Commission" as 4th nav item with a DollarSign icon.
+### Changes
 
----
+**`src/components/dashboard/ScenarioQuickView.tsx`**
+- Compute `baseline = projectIncome(compPlan, assumptions, currentWeeklyMeetings)`
+- Change delta to `scenario - baseline` (true marginal impact)
+- Display: `+$delta → $scenarioTotal`
 
-### Technical Details
+**`src/pages/Index.tsx`**
+- Import `solveForAttainment` from `income-plan`
+- After loading profile, compute `requiredVariable = incomeGoal - baseSalary` and `requiredAttainment = solveForAttainment(compPlan, requiredVariable)`
+- Set `quotaAttainment: requiredAttainment` in the inputs so the calculator matches the dashboard
 
-**New types** (`src/types/calculator.ts`):
+### Files Modified
+- `src/components/dashboard/ScenarioQuickView.tsx`
+- `src/pages/Index.tsx`
 
-```
-interface CommissionTier {
-  minAttainment: number;  // e.g., 0
-  maxAttainment: number;  // e.g., 1.0 (or Infinity for uncapped)
-  rate: number;           // e.g., 0.08
-}
-
-interface CommissionPlan {
-  baseSalary: number;
-  ote: number;
-  model: "simple" | "tiered";
-  simpleRate: number;
-  tiers: CommissionTier[];
-  annualQuota: number;
-  acv: number;
-}
-
-interface CommissionProjection {
-  attainment: number;
-  revenue: number;
-  variableComp: number;
-  totalComp: number;
-  effectiveRate: number;
-}
-```
-
-**New files to create:**
-- `src/lib/commission.ts` -- Pure calculation functions:
-  - `calculateCommission(plan, attainment)` returns `CommissionProjection`
-  - `projectEarningsCurve(plan, steps)` returns array of projections from 0-200%
-  - `comparePlans(planA, planB, steps)` returns side-by-side projections
-- `src/components/commission/CompPlanBuilder.tsx` -- Left panel: inputs for base, OTE, model selection, tier editor
-- `src/components/commission/EarningsProjection.tsx` -- Right panel: summary cards, comparison table, Recharts earnings curve
-- `src/components/commission/TierEditor.tsx` -- Editable table for tier ranges and rates
-- `src/components/commission/EarningsCurveChart.tsx` -- Recharts AreaChart showing comp vs. attainment
-- `src/pages/Commission.tsx` -- Page wrapper using AppLayout, same grid pattern as Index
-
-**Files to modify:**
-- `src/types/calculator.ts` -- Add commission types
-- `src/components/layout/NavBar.tsx` -- Add Commission nav link
-- `src/App.tsx` -- Add `/commission` route
-
-**Commission math (simple mode):**
-```
-variableComp = annualQuota * attainment * simpleRate
-totalComp = baseSalary + variableComp
-```
-
-**Commission math (tiered mode):**
-```
-For each tier:
-  revenueInTier = quota * (min(attainment, tier.max) - tier.min)
-  tierComp = revenueInTier * tier.rate
-variableComp = sum of all tierComps
-totalComp = baseSalary + variableComp
-```
-
-**Data persistence:** Commission plans saved to localStorage alongside scenarios (same pattern as existing scenario storage). A plan can optionally be linked to a scenario by ID.
-
-**Chart:** Uses Recharts `AreaChart` with attainment % on x-axis and total comp on y-axis. In comparison mode, two `Area` layers are rendered (one per model) with different colors.
-
----
-
-### Default Values
-- Base Salary: $75,000
-- OTE: $150,000
-- Simple Rate: 10%
-- Default Tiers: 0-100% at 8%, 100-125% at 12%, 125%+ at 16%
-- Quota: pulled from calculator default ($1M for Mid-Market)
