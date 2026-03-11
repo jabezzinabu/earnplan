@@ -99,6 +99,9 @@ export async function loadProfileFromSupabase(
     rate: Number(t.rate),
   }));
 
+  const rawWinRate = Number(sa.win_rate);
+  const rawMeetingToOppRate = Number(sa.meeting_to_opp_rate);
+
   return {
     incomeGoal: Number(goalRes.data.target_amount),
     compPlan: {
@@ -111,8 +114,8 @@ export async function loadProfileFromSupabase(
     },
     assumptions: {
       acv: Number(sa.acv),
-      winRate: Number(sa.win_rate),
-      meetingToOppRate: Number(sa.meeting_to_opp_rate),
+      winRate: rawWinRate > 1 ? rawWinRate / 100 : rawWinRate,
+      meetingToOppRate: rawMeetingToOppRate > 1 ? rawMeetingToOppRate / 100 : rawMeetingToOppRate,
       coverageMultiple: Number(sa.coverage_multiple),
       salesCycleDays: Number(sa.sales_cycle_days),
       segment: sa.segment as any,

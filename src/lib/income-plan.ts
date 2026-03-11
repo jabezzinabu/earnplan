@@ -146,6 +146,14 @@ export function saveProfile(profile: EarnPlanProfile): void {
   localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
 }
 
+function sanitizeRates(assumptions: SalesAssumptions): SalesAssumptions {
+  return {
+    ...assumptions,
+    winRate: assumptions.winRate > 1 ? assumptions.winRate / 100 : assumptions.winRate,
+    meetingToOppRate: assumptions.meetingToOppRate > 1 ? assumptions.meetingToOppRate / 100 : assumptions.meetingToOppRate,
+  };
+}
+
 export function loadProfile(): EarnPlanProfile | null {
   try {
     const raw = localStorage.getItem(PROFILE_KEY);
@@ -157,6 +165,10 @@ export function loadProfile(): EarnPlanProfile | null {
         ...t,
         maxAttainment: (t.maxAttainment == null || t.maxAttainment >= 999) ? Infinity : t.maxAttainment,
       }));
+    }
+    // Sanitize rates that may have been stored as percentages
+    if (profile.assumptions) {
+      profile.assumptions = sanitizeRates(profile.assumptions);
     }
     return profile;
   } catch {
