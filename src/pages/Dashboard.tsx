@@ -7,7 +7,7 @@ import PaceTracker from "@/components/dashboard/PaceTracker";
 import ScenarioQuickView from "@/components/dashboard/ScenarioQuickView";
 import WeeklyInputModal from "@/components/dashboard/WeeklyInputModal";
 import { useAuth } from "@/contexts/AuthContext";
-import {
+import { useNavigate, Link } from "react-router-dom";
   loadProfile,
   loadWeeklyData,
   saveWeeklyData,
