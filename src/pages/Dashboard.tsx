@@ -29,22 +29,24 @@ export default function Dashboard() {
   const profile = loadProfile();
   const [weeklyData, setWeeklyData] = useState<WeeklyPerformance[]>(loadWeeklyData());
 
+  const executionPlan = useMemo(
+    () => profile ? reverseEngineerPlan(profile.incomeGoal, profile.compPlan, profile.assumptions) : null,
+    [profile]
+  );
+
+  const projected = profile && executionPlan
+    ? getProjectedEarnings(profile, weeklyData, executionPlan)
+    : 0;
+  const status = profile ? calculatePaceStatus(projected, profile.incomeGoal) : "off-pace" as PaceStatus;
+  const statusCfg = STATUS_CONFIG[status];
+
   useEffect(() => {
     if (!profile) {
       navigate("/get-started");
     }
   }, [profile, navigate]);
 
-  if (!profile) return null;
-
-  const executionPlan = useMemo(
-    () => reverseEngineerPlan(profile.incomeGoal, profile.compPlan, profile.assumptions),
-    [profile]
-  );
-
-  const projected = getProjectedEarnings(profile, weeklyData, executionPlan);
-  const status = calculatePaceStatus(projected, profile.incomeGoal);
-  const statusCfg = STATUS_CONFIG[status];
+  if (!profile || !executionPlan) return null;
 
   // Current week data
   const thisWeek = weeklyData.length > 0 ? weeklyData[weeklyData.length - 1] : null;
