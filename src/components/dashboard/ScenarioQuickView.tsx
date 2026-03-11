@@ -208,7 +208,8 @@ export default function ScenarioQuickView({ compPlan, assumptions, executionPlan
             return (
               <div
                 key={s.label}
-                className="flex items-center justify-between py-1.5 border-b border-border/10 last:border-0"
+                onClick={s.apply}
+                className="flex items-center justify-between py-1.5 px-2 -mx-2 border-b border-border/10 last:border-0 cursor-pointer rounded hover:bg-secondary/30 transition-colors"
               >
                 <span className="text-xs text-muted-foreground">{s.label}</span>
                 <div className="flex items-center gap-2">
