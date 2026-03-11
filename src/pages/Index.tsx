@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { CalculatorInputs } from "@/types/calculator";
 import { calculate } from "@/lib/calculations";
-import { loadProfile } from "@/lib/income-plan";
+import { loadProfile, solveForAttainment } from "@/lib/income-plan";
 import { loadProfileFromSupabase } from "@/lib/supabase-data";
 import { useAuth } from "@/contexts/AuthContext";
 import { SEGMENT_DEFAULTS } from "@/lib/presets";
