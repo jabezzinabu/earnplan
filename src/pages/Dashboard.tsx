@@ -87,8 +87,12 @@ export default function Dashboard() {
   if (loading) {
     return (
       <AppLayout>
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <p className="text-muted-foreground">Loading your plan...</p>
+        <div className="space-y-6">
+          <DashboardHeaderSkeleton />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <ExecutionCardSkeleton />
+            <PaceTrackerSkeleton />
+          </div>
         </div>
       </AppLayout>
     );
