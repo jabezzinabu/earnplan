@@ -5,6 +5,7 @@ import AppLayout from "@/components/layout/AppLayout";
 import ExecutionPlanCard from "@/components/dashboard/ExecutionPlanCard";
 import ScenarioQuickView from "@/components/dashboard/ScenarioQuickView";
 import WeeklyInputModal from "@/components/dashboard/WeeklyInputModal";
+import AssumptionCoach from "@/components/onboarding/AssumptionCoach";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   loadProfile,
@@ -24,7 +25,8 @@ import { exportPlanCSV } from "@/lib/csv-export";
 import { EarnPlanProfile, WeeklyPerformance } from "@/types/calculator";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { Share2, Copy, Check, Download, Plug, LogIn, SlidersHorizontal } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Share2, Copy, Check, Download, Plug, LogIn, SlidersHorizontal, Search } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { DashboardHeaderSkeleton, ExecutionCardSkeleton } from "@/components/ui/skeleton-cards";
 
@@ -37,6 +39,7 @@ export default function Dashboard() {
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [showAdjust, setShowAdjust] = useState(false);
+  const [showCoachModal, setShowCoachModal] = useState(false);
 
   // Adjustable overrides
   const [adjAcv, setAdjAcv] = useState<number | null>(null);
@@ -318,34 +321,82 @@ export default function Dashboard() {
           </motion.div>
         )}
 
-        {/* Main grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-          >
-            <ExecutionPlanCard plan={executionPlan} assumptions={activeProfile.assumptions} />
-          </motion.div>
+        {/* WHAT IF — Primary focal point */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+        >
+          <ScenarioQuickView
+            compPlan={activeProfile.compPlan}
+            assumptions={activeProfile.assumptions}
+            executionPlan={executionPlan}
+            targetEarnings={targetEarnings}
+          />
+        </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15 }}
-            className="space-y-5"
+        {/* Execution Plan — Secondary, collapsible */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+        >
+          <ExecutionPlanCard plan={executionPlan} assumptions={activeProfile.assumptions} />
+        </motion.div>
+
+        {/* Log This Week + Re-check */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="flex flex-col sm:flex-row items-start sm:items-center gap-3"
+        >
+          <WeeklyInputModal onSave={handleWeeklyLog} />
+          <button
+            onClick={() => setShowCoachModal(true)}
+            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
-            <div className="flex items-center justify-end">
-              <WeeklyInputModal onSave={handleWeeklyLog} />
-            </div>
-            <ScenarioQuickView
-              compPlan={activeProfile.compPlan}
-              assumptions={activeProfile.assumptions}
-              currentWeeklyMeetings={Math.ceil(executionPlan.weeklyMeetings)}
-              targetEarnings={targetEarnings}
-            />
-          </motion.div>
-        </div>
+            <Search className="w-3.5 h-3.5" />
+            Re-check my assumptions
+          </button>
+        </motion.div>
       </div>
+
+      {/* Assumption Coach Modal */}
+      <Dialog open={showCoachModal} onOpenChange={setShowCoachModal}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Assumption Check</DialogTitle>
+          </DialogHeader>
+          {showCoachModal && (
+            <AssumptionCoach
+              assumptions={activeProfile.assumptions}
+              onContinue={() => setShowCoachModal(false)}
+              onApplyBenchmarks={(scenario) => {
+                if (profile) {
+                  const updated: EarnPlanProfile = {
+                    ...profile,
+                    assumptions: {
+                      ...profile.assumptions,
+                      winRate: scenario.winRate,
+                      meetingToOppRate: scenario.meetingToOppRate,
+                      acv: scenario.acv,
+                      coverageMultiple: scenario.coverageMultiple,
+                    },
+                  };
+                  saveProfile(updated);
+                  setProfile(updated);
+                  setAdjAcv(scenario.acv);
+                  setAdjWinRate(scenario.winRate);
+                  setAdjMeetingRate(scenario.meetingToOppRate);
+                  toast({ title: "Benchmarked assumptions applied!" });
+                }
+                setShowCoachModal(false);
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </AppLayout>
   );
 }
