@@ -35,7 +35,10 @@ export default function Onboarding() {
   const { user } = useAuth();
   const [step, setStep] = useState(0);
   const [incomeGoal, setIncomeGoal] = useState(200_000);
-  const [compPlan, setCompPlan] = useState<CommissionPlan>({ ...DEFAULT_PLAN });
+  const [compPlan, setCompPlan] = useState<CommissionPlan>(() => {
+    const rates = deriveCommissionRates(DEFAULT_PLAN.baseSalary, DEFAULT_PLAN.ote, DEFAULT_PLAN.annualQuota);
+    return { ...DEFAULT_PLAN, simpleRate: rates.simpleRate, tiers: rates.tiers };
+  });
   const [assumptions, setAssumptions] = useState<SalesAssumptions>(defaultAssumptions);
 
   const executionPlan = useMemo(
