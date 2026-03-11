@@ -25,8 +25,9 @@ import {
 import { exportPlanCSV } from "@/lib/csv-export";
 import { EarnPlanProfile, WeeklyPerformance, PaceStatus } from "@/types/calculator";
 import { Button } from "@/components/ui/button";
-import { Share2, Copy, Check, Download, Plug } from "lucide-react";
+import { Share2, Copy, Check, Download, Plug, LogIn } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { DashboardHeaderSkeleton, ExecutionCardSkeleton, PaceTrackerSkeleton } from "@/components/ui/skeleton-cards";
 
 const STATUS_CONFIG: Record<PaceStatus, { emoji: string; label: string; color: string }> = {
   "on-pace": { emoji: "🟢", label: "On Pace", color: "text-primary" },
