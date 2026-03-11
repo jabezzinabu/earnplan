@@ -11,6 +11,7 @@ import {
   loadProfile,
   loadWeeklyData,
   saveWeeklyData,
+  saveProfile,
   reverseEngineerPlan,
   getProjectedEarnings,
   calculatePaceStatus,
@@ -25,7 +26,8 @@ import {
 import { exportPlanCSV } from "@/lib/csv-export";
 import { EarnPlanProfile, WeeklyPerformance, PaceStatus } from "@/types/calculator";
 import { Button } from "@/components/ui/button";
-import { Share2, Copy, Check, Download, Plug, LogIn } from "lucide-react";
+import { Slider } from "@/components/ui/slider";
+import { Share2, Copy, Check, Download, Plug, LogIn, SlidersHorizontal } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { DashboardHeaderSkeleton, ExecutionCardSkeleton, PaceTrackerSkeleton } from "@/components/ui/skeleton-cards";
 
@@ -43,6 +45,12 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [showAdjust, setShowAdjust] = useState(false);
+
+  // Adjustable overrides
+  const [adjAcv, setAdjAcv] = useState<number | null>(null);
+  const [adjWinRate, setAdjWinRate] = useState<number | null>(null);
+  const [adjMeetingRate, setAdjMeetingRate] = useState<number | null>(null);
 
   useEffect(() => {
     loadData();
@@ -64,7 +72,12 @@ export default function Dashboard() {
       w = loadWeeklyData();
     }
 
-    setProfile(p);
+    if (p) {
+      setProfile(p);
+      setAdjAcv(p.assumptions.acv);
+      setAdjWinRate(p.assumptions.winRate);
+      setAdjMeetingRate(p.assumptions.meetingToOppRate);
+    }
     setWeeklyData(w);
     setLoading(false);
 
@@ -73,15 +86,35 @@ export default function Dashboard() {
     }
   };
 
+  // Build adjusted profile for live tuning
+  const activeProfile = useMemo(() => {
+    if (!profile) return null;
+    return {
+      ...profile,
+      assumptions: {
+        ...profile.assumptions,
+        acv: adjAcv ?? profile.assumptions.acv,
+        winRate: adjWinRate ?? profile.assumptions.winRate,
+        meetingToOppRate: adjMeetingRate ?? profile.assumptions.meetingToOppRate,
+      },
+    };
+  }, [profile, adjAcv, adjWinRate, adjMeetingRate]);
+
   const executionPlan = useMemo(
-    () => profile ? reverseEngineerPlan(profile.incomeGoal, profile.compPlan, profile.assumptions) : null,
-    [profile]
+    () => activeProfile ? reverseEngineerPlan(activeProfile.incomeGoal, activeProfile.compPlan, activeProfile.assumptions) : null,
+    [activeProfile]
   );
 
-  const projected = profile && executionPlan
-    ? getProjectedEarnings(profile, weeklyData, executionPlan)
+  // Target-based: show income goal as projected earnings (what you'll earn if you hit the plan)
+  const targetEarnings = activeProfile ? activeProfile.incomeGoal : 0;
+  
+  // Pace-based: if they have weekly data, show actual projected vs target
+  const paceEarnings = activeProfile && executionPlan
+    ? getProjectedEarnings(activeProfile, weeklyData, executionPlan)
     : 0;
-  const status = profile ? calculatePaceStatus(projected, profile.incomeGoal) : "off-pace" as PaceStatus;
+  
+  const hasPaceData = weeklyData.length > 0;
+  const status = activeProfile ? calculatePaceStatus(paceEarnings, activeProfile.incomeGoal) : "off-pace" as PaceStatus;
   const statusCfg = STATUS_CONFIG[status];
 
   if (loading) {
@@ -98,7 +131,7 @@ export default function Dashboard() {
     );
   }
 
-  if (!profile || !executionPlan) return null;
+  if (!activeProfile || !executionPlan) return null;
 
   const thisWeek = weeklyData.length > 0 ? weeklyData[weeklyData.length - 1] : null;
 
@@ -112,7 +145,7 @@ export default function Dashboard() {
       label: "Opportunities",
       current: thisWeek?.oppsCreated ?? 0,
       target: Math.ceil(
-        executionPlan.oppsRequired / profile.assumptions.workingWeeksPerYear
+        executionPlan.oppsRequired / activeProfile.assumptions.workingWeeksPerYear
       ),
     },
   ];
@@ -136,10 +169,18 @@ export default function Dashboard() {
   };
 
   const handleExportCSV = () => {
-    if (profile && executionPlan) {
-      exportPlanCSV(profile, executionPlan);
+    if (activeProfile && executionPlan) {
+      exportPlanCSV(activeProfile, executionPlan);
       toast({ title: "CSV exported!" });
     }
+  };
+
+  const handleSaveAdjustments = () => {
+    if (!activeProfile) return;
+    saveProfile(activeProfile);
+    setProfile(activeProfile);
+    toast({ title: "Plan updated!", description: "Your assumptions have been saved." });
+    setShowAdjust(false);
   };
 
   const integrationSettings = (() => {
@@ -155,7 +196,7 @@ export default function Dashboard() {
       toast({ title: "Sign in required", description: "Sign in with Google to share your plan.", variant: "destructive" });
       return;
     }
-    const token = await createSharedPlan(user.id, { profile, executionPlan });
+    const token = await createSharedPlan(user.id, { profile: activeProfile, executionPlan });
     if (token) {
       const url = `${window.location.origin}/plan/${token}`;
       setShareUrl(url);
@@ -192,22 +233,38 @@ export default function Dashboard() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">
-                Income Goal
+                Target Earnings
               </p>
               <p className="metric-value-lg text-primary">
-                {formatDollar(profile.incomeGoal)}
+                {formatDollar(targetEarnings)}
               </p>
             </div>
             <div className="text-left sm:text-right">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">
-                Projected Earnings
-              </p>
-              <p className="metric-value-lg text-foreground">
-                {formatDollar(projected)}
-              </p>
-              <p className={`text-sm font-medium mt-0.5 ${statusCfg.color}`}>
-                {statusCfg.emoji} {statusCfg.label}
-              </p>
+              {hasPaceData ? (
+                <>
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">
+                    Current Pace
+                  </p>
+                  <p className="metric-value-lg text-foreground">
+                    {formatDollar(paceEarnings)}
+                  </p>
+                  <p className={`text-sm font-medium mt-0.5 ${statusCfg.color}`}>
+                    {statusCfg.emoji} {statusCfg.label}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">
+                    Required Attainment
+                  </p>
+                  <p className="metric-value-lg text-foreground">
+                    {Math.round(executionPlan.requiredAttainment * 100)}%
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Log a week to see your pace
+                  </p>
+                </>
+              )}
             </div>
           </div>
 
@@ -220,6 +277,15 @@ export default function Dashboard() {
             <Button variant="outline" size="sm" className="gap-1.5" onClick={handleExportCSV}>
               <Download className="w-3.5 h-3.5" />
               Export CSV
+            </Button>
+            <Button
+              variant={showAdjust ? "default" : "outline"}
+              size="sm"
+              className="gap-1.5"
+              onClick={() => setShowAdjust(!showAdjust)}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              Adjust Plan
             </Button>
             {shareUrl && (
               <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -244,6 +310,72 @@ export default function Dashboard() {
           </div>
         </motion.div>
 
+        {/* Adjust Plan Panel */}
+        {showAdjust && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            className="glass-card p-5 space-y-4"
+          >
+            <h3 className="section-title">Adjust Assumptions</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">ACV</span>
+                  <span className="font-mono text-foreground">{formatDollar(adjAcv ?? 0)}</span>
+                </div>
+                <Slider
+                  value={[adjAcv ?? 0]}
+                  onValueChange={([v]) => setAdjAcv(v)}
+                  min={5000}
+                  max={500000}
+                  step={5000}
+                />
+              </div>
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Win Rate</span>
+                  <span className="font-mono text-foreground">{Math.round((adjWinRate ?? 0) * 100)}%</span>
+                </div>
+                <Slider
+                  value={[Math.round((adjWinRate ?? 0) * 100)]}
+                  onValueChange={([v]) => setAdjWinRate(v / 100)}
+                  min={5}
+                  max={80}
+                  step={1}
+                />
+              </div>
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Meeting → Opp Rate</span>
+                  <span className="font-mono text-foreground">{Math.round((adjMeetingRate ?? 0) * 100)}%</span>
+                </div>
+                <Slider
+                  value={[Math.round((adjMeetingRate ?? 0) * 100)]}
+                  onValueChange={([v]) => setAdjMeetingRate(v / 100)}
+                  min={10}
+                  max={90}
+                  step={5}
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" size="sm" onClick={() => {
+                if (profile) {
+                  setAdjAcv(profile.assumptions.acv);
+                  setAdjWinRate(profile.assumptions.winRate);
+                  setAdjMeetingRate(profile.assumptions.meetingToOppRate);
+                }
+              }}>
+                Reset
+              </Button>
+              <Button size="sm" onClick={handleSaveAdjustments}>
+                Save Changes
+              </Button>
+            </div>
+          </motion.div>
+        )}
+
         {/* Main grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <motion.div
@@ -251,7 +383,7 @@ export default function Dashboard() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
           >
-            <ExecutionPlanCard plan={executionPlan} />
+            <ExecutionPlanCard plan={executionPlan} assumptions={activeProfile.assumptions} />
           </motion.div>
 
           <motion.div
@@ -275,8 +407,8 @@ export default function Dashboard() {
           transition={{ delay: 0.2 }}
         >
           <ScenarioQuickView
-            compPlan={profile.compPlan}
-            assumptions={profile.assumptions}
+            compPlan={activeProfile.compPlan}
+            assumptions={activeProfile.assumptions}
             currentWeeklyMeetings={Math.ceil(executionPlan.weeklyMeetings)}
           />
         </motion.div>
