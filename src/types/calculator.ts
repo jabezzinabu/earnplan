@@ -99,3 +99,45 @@ export interface CommissionProjection {
   totalComp: number;
   effectiveRate: number;
 }
+
+// ── EarnPlan types ──
+
+export interface SalesAssumptions {
+  acv: number;
+  winRate: number;
+  meetingToOppRate: number;
+  coverageMultiple: number;
+  salesCycleDays: number;
+  segment: Segment;
+  industry: Industry;
+  salesMotion: SalesMotion;
+  workingWeeksPerYear: number;
+  workingDaysPerWeek: number;
+}
+
+export interface ExecutionPlan {
+  incomeGoal: number;
+  requiredAttainment: number;
+  requiredRevenue: number;
+  dealsRequired: number;
+  oppsRequired: number;
+  meetingsRequired: number;
+  weeklyMeetings: number;
+  dailyMeetings: number;
+  monthlyPipeline: number;
+}
+
+export interface WeeklyPerformance {
+  weekStart: string;
+  meetingsHeld: number;
+  oppsCreated: number;
+  revenueClosed: number;
+}
+
+export interface EarnPlanProfile {
+  incomeGoal: number;
+  compPlan: CommissionPlan;
+  assumptions: SalesAssumptions;
+}
+
+export type PaceStatus = "on-pace" | "slightly-behind" | "off-pace";

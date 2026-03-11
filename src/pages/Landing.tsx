@@ -1,0 +1,148 @@
+import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { ArrowRight, TrendingUp, Target, Calendar, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+const DEMO_DATA = {
+  incomeGoal: 200_000,
+  dealsNeeded: 30,
+  opportunities: 120,
+  meetingsNeeded: 240,
+  weeklyMeetings: 5,
+  scenarioIncome: 224_000,
+};
+
+export default function Landing() {
+  const navigate = useNavigate();
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Header */}
+      <header className="border-b border-border/30 bg-background/80 backdrop-blur-lg">
+        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
+              <TrendingUp className="w-4 h-4 text-primary" />
+            </div>
+            <span className="font-bold text-foreground tracking-tight">EarnPlan</span>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground hover:text-foreground"
+            onClick={() => navigate("/get-started")}
+          >
+            Sign In with Google
+          </Button>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <main className="flex-1 flex items-center justify-center px-4 py-12 md:py-20">
+        <div className="max-w-3xl w-full space-y-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="text-center space-y-4"
+          >
+            <h1 className="text-3xl md:text-5xl font-bold text-foreground leading-tight">
+              What does{" "}
+              <span className="text-primary">$200K</span>{" "}
+              look like in your calendar?
+            </h1>
+            <p className="text-muted-foreground text-base md:text-lg max-w-xl mx-auto">
+              Turn your income goal into a daily sales execution plan.
+              See exactly how many meetings, opportunities, and deals you need.
+            </p>
+          </motion.div>
+
+          {/* Demo Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="glass-card p-6 md:p-8 max-w-lg mx-auto"
+          >
+            <div className="flex items-center gap-2 mb-5">
+              <Target className="w-4 h-4 text-primary" />
+              <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
+                Income Goal
+              </span>
+              <span className="metric-value text-primary ml-auto">
+                $200,000
+              </span>
+            </div>
+
+            <div className="space-y-1 mb-6">
+              <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-3">
+                Execution Plan
+              </h3>
+              <div className="border-t border-border/40" />
+              {[
+                { label: "Deals Needed", value: DEMO_DATA.dealsNeeded },
+                { label: "Opportunities", value: DEMO_DATA.opportunities },
+                { label: "Meetings Needed", value: DEMO_DATA.meetingsNeeded },
+                { label: "Weekly Meetings", value: DEMO_DATA.weeklyMeetings },
+              ].map((row) => (
+                <div
+                  key={row.label}
+                  className="flex items-center justify-between py-2"
+                >
+                  <span className="text-sm text-muted-foreground">{row.label}</span>
+                  <span className="font-mono font-semibold text-foreground">{row.value}</span>
+                </div>
+              ))}
+              <div className="border-t border-border/40" />
+            </div>
+
+            {/* Scenario teaser */}
+            <div className="rounded-lg bg-primary/5 border border-primary/20 p-3 flex items-start gap-3">
+              <Sparkles className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+              <div>
+                <p className="text-sm text-foreground font-medium">
+                  +1 meeting/week →{" "}
+                  <span className="text-primary font-bold">
+                    ${DEMO_DATA.scenarioIncome.toLocaleString()} projected income
+                  </span>
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Small changes compound into big earnings.
+                </p>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* CTAs */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.4, delay: 0.4 }}
+            className="flex flex-col sm:flex-row items-center justify-center gap-3"
+          >
+            <Button
+              size="lg"
+              className="w-full sm:w-auto gap-2 text-base"
+              onClick={() => navigate("/get-started")}
+            >
+              Try Your Own Numbers
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              className="w-full sm:w-auto text-base"
+              onClick={() => navigate("/get-started")}
+            >
+              Sign In with Google
+            </Button>
+          </motion.div>
+
+          <p className="text-center text-xs text-muted-foreground">
+            No credit card required. See your plan in 2 minutes.
+          </p>
+        </div>
+      </main>
+    </div>
+  );
+}
