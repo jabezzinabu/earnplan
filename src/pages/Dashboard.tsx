@@ -173,6 +173,16 @@ export default function Dashboard() {
   return (
     <AppLayout>
       <div className="space-y-6">
+        {/* Guest banner */}
+        {!user && (
+          <div className="rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 flex items-center gap-3">
+            <LogIn className="w-4 h-4 text-primary shrink-0" />
+            <p className="text-sm text-foreground">
+              Sign in to save your plan and track progress across sessions.
+            </p>
+          </div>
+        )}
+
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}

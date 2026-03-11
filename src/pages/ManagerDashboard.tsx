@@ -175,8 +175,9 @@ export default function ManagerDashboard() {
   if (loading) {
     return (
       <AppLayout>
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <p className="text-muted-foreground">Loading team data...</p>
+        <div className="space-y-6">
+          <DashboardHeaderSkeleton />
+          <TeamTableSkeleton />
         </div>
       </AppLayout>
     );
