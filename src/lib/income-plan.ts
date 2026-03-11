@@ -27,7 +27,8 @@ export function solveForAttainment(
   // Tiered: iterate through tiers to find where cumulative variable reaches target
   let cumulativeVar = 0;
   for (const tier of plan.tiers) {
-    const tierWidth = (tier.maxAttainment === Infinity ? 10 : tier.maxAttainment) - tier.minAttainment;
+    const tierMax = (tier.maxAttainment == null || !isFinite(tier.maxAttainment)) ? 10 : tier.maxAttainment;
+    const tierWidth = tierMax - tier.minAttainment;
     const maxTierVar = plan.annualQuota * tierWidth * tier.rate;
     const remaining = requiredVariable - cumulativeVar;
 
@@ -148,7 +149,16 @@ export function saveProfile(profile: EarnPlanProfile): void {
 export function loadProfile(): EarnPlanProfile | null {
   try {
     const raw = localStorage.getItem(PROFILE_KEY);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const profile: EarnPlanProfile = JSON.parse(raw);
+    // Restore Infinity in tier maxAttainment (lost during JSON serialization)
+    if (profile.compPlan?.tiers) {
+      profile.compPlan.tiers = profile.compPlan.tiers.map((t) => ({
+        ...t,
+        maxAttainment: (t.maxAttainment == null || t.maxAttainment >= 999) ? Infinity : t.maxAttainment,
+      }));
+    }
+    return profile;
   } catch {
     return null;
   }
