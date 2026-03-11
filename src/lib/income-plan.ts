@@ -27,7 +27,8 @@ export function solveForAttainment(
   // Tiered: iterate through tiers to find where cumulative variable reaches target
   let cumulativeVar = 0;
   for (const tier of plan.tiers) {
-    const tierWidth = (tier.maxAttainment === Infinity ? 10 : tier.maxAttainment) - tier.minAttainment;
+    const tierMax = (tier.maxAttainment == null || !isFinite(tier.maxAttainment)) ? 10 : tier.maxAttainment;
+    const tierWidth = tierMax - tier.minAttainment;
     const maxTierVar = plan.annualQuota * tierWidth * tier.rate;
     const remaining = requiredVariable - cumulativeVar;
 
