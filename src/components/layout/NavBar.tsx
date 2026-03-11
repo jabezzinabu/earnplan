@@ -10,6 +10,7 @@ import {
   Users,
   LogOut,
   LogIn,
+  Settings,
 } from "lucide-react";
 import {
   DropdownMenu,
