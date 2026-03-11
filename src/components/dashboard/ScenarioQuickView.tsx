@@ -10,6 +10,7 @@ interface Props {
 }
 
 export default function ScenarioQuickView({ compPlan, assumptions, currentWeeklyMeetings, targetEarnings }: Props) {
+  const baseline = projectIncome(compPlan, assumptions, currentWeeklyMeetings);
   const scenarios = [
     {
       label: "+1 meeting/week",
