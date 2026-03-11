@@ -5,6 +5,7 @@ import { loadSharedPlan } from "@/lib/supabase-data";
 import { formatDollar } from "@/lib/income-plan";
 import { EarnPlanProfile, ExecutionPlan } from "@/types/calculator";
 import { TrendingUp, Target } from "lucide-react";
+import { SharedPlanSkeleton } from "@/components/ui/skeleton-cards";
 
 export default function SharedPlan() {
   const { token } = useParams<{ token: string }>();
@@ -29,8 +30,18 @@ export default function SharedPlan() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Loading plan...</p>
+      <div className="min-h-screen bg-background">
+        <header className="border-b border-border/30 bg-background/80 backdrop-blur-lg">
+          <div className="max-w-3xl mx-auto px-4 h-14 flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
+              <TrendingUp className="w-4 h-4 text-primary" />
+            </div>
+            <span className="font-bold text-foreground tracking-tight">EarnPlan</span>
+          </div>
+        </header>
+        <main className="max-w-lg mx-auto px-4 py-12">
+          <SharedPlanSkeleton />
+        </main>
       </div>
     );
   }

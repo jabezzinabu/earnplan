@@ -25,8 +25,9 @@ import {
 import { exportPlanCSV } from "@/lib/csv-export";
 import { EarnPlanProfile, WeeklyPerformance, PaceStatus } from "@/types/calculator";
 import { Button } from "@/components/ui/button";
-import { Share2, Copy, Check, Download, Plug } from "lucide-react";
+import { Share2, Copy, Check, Download, Plug, LogIn } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { DashboardHeaderSkeleton, ExecutionCardSkeleton, PaceTrackerSkeleton } from "@/components/ui/skeleton-cards";
 
 const STATUS_CONFIG: Record<PaceStatus, { emoji: string; label: string; color: string }> = {
   "on-pace": { emoji: "🟢", label: "On Pace", color: "text-primary" },
@@ -86,8 +87,12 @@ export default function Dashboard() {
   if (loading) {
     return (
       <AppLayout>
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <p className="text-muted-foreground">Loading your plan...</p>
+        <div className="space-y-6">
+          <DashboardHeaderSkeleton />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <ExecutionCardSkeleton />
+            <PaceTrackerSkeleton />
+          </div>
         </div>
       </AppLayout>
     );
@@ -168,6 +173,16 @@ export default function Dashboard() {
   return (
     <AppLayout>
       <div className="space-y-6">
+        {/* Guest banner */}
+        {!user && (
+          <div className="rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 flex items-center gap-3">
+            <LogIn className="w-4 h-4 text-primary shrink-0" />
+            <p className="text-sm text-foreground">
+              Sign in to save your plan and track progress across sessions.
+            </p>
+          </div>
+        )}
+
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}

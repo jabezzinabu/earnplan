@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/dialog";
 import { Users, Lightbulb, Plus, UserPlus, TrendingUp } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { DashboardHeaderSkeleton, TeamTableSkeleton } from "@/components/ui/skeleton-cards";
 
 interface TeamMemberData {
   userId: string;
@@ -174,8 +175,9 @@ export default function ManagerDashboard() {
   if (loading) {
     return (
       <AppLayout>
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <p className="text-muted-foreground">Loading team data...</p>
+        <div className="space-y-6">
+          <DashboardHeaderSkeleton />
+          <TeamTableSkeleton />
         </div>
       </AppLayout>
     );
