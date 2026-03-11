@@ -1,17 +1,117 @@
-import { CommissionPlan, SalesAssumptions } from "@/types/calculator";
-import { scenarioDelta, projectIncome, formatDollar } from "@/lib/income-plan";
-import { Sparkles, TrendingUp } from "lucide-react";
+import { useState, useMemo, useEffect, useRef } from "react";
+import { CommissionPlan, SalesAssumptions, ExecutionPlan } from "@/types/calculator";
+import { projectIncome, scenarioDelta, formatDollar, solveForAttainment } from "@/lib/income-plan";
+import { Sparkles, TrendingUp, Minus, Plus } from "lucide-react";
+import { motion, useSpring, useTransform } from "framer-motion";
 
 interface Props {
   compPlan: CommissionPlan;
   assumptions: SalesAssumptions;
-  currentWeeklyMeetings: number;
+  executionPlan: ExecutionPlan;
   targetEarnings: number;
 }
 
-export default function ScenarioQuickView({ compPlan, assumptions, currentWeeklyMeetings, targetEarnings }: Props) {
-  const baseline = projectIncome(compPlan, assumptions, currentWeeklyMeetings);
-  const scenarios = [
+function Stepper({
+  label,
+  value,
+  displayValue,
+  onDecrement,
+  onIncrement,
+  min,
+  max,
+}: {
+  label: string;
+  value: number;
+  displayValue: string;
+  onDecrement: () => void;
+  onIncrement: () => void;
+  min: number;
+  max: number;
+}) {
+  return (
+    <div className="flex items-center justify-between py-2.5">
+      <span className="text-sm text-muted-foreground">{label}</span>
+      <div className="flex items-center gap-2">
+        <button
+          onClick={onDecrement}
+          disabled={value <= min}
+          className="w-7 h-7 rounded-md border border-border/40 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/40 disabled:opacity-30 transition-colors"
+        >
+          <Minus className="w-3 h-3" />
+        </button>
+        <span className="font-mono text-sm font-semibold text-foreground w-16 text-center">
+          {displayValue}
+        </span>
+        <button
+          onClick={onIncrement}
+          disabled={value >= max}
+          className="w-7 h-7 rounded-md border border-border/40 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/40 disabled:opacity-30 transition-colors"
+        >
+          <Plus className="w-3 h-3" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function AnimatedDollar({ value }: { value: number }) {
+  const spring = useSpring(value, { stiffness: 120, damping: 20 });
+  const display = useTransform(spring, (v) => "$" + Math.round(v).toLocaleString("en-US"));
+  const [text, setText] = useState(formatDollar(value));
+
+  useEffect(() => {
+    spring.set(value);
+  }, [value, spring]);
+
+  useEffect(() => {
+    return display.on("change", (v) => setText(v));
+  }, [display]);
+
+  return <span>{text}</span>;
+}
+
+export default function ScenarioQuickView({ compPlan, assumptions, executionPlan, targetEarnings }: Props) {
+  const currentWeeklyMeetings = Math.ceil(executionPlan.weeklyMeetings);
+
+  const [meetings, setMeetings] = useState(currentWeeklyMeetings);
+  const [winRatePct, setWinRatePct] = useState(Math.round(assumptions.winRate * 100));
+  const [acv, setAcv] = useState(assumptions.acv);
+
+  // Sync defaults when profile changes
+  useEffect(() => {
+    setMeetings(Math.ceil(executionPlan.weeklyMeetings));
+    setWinRatePct(Math.round(assumptions.winRate * 100));
+    setAcv(assumptions.acv);
+  }, [executionPlan.weeklyMeetings, assumptions.winRate, assumptions.acv]);
+
+  const baseline = useMemo(
+    () => projectIncome(compPlan, assumptions, currentWeeklyMeetings),
+    [compPlan, assumptions, currentWeeklyMeetings]
+  );
+
+  const projected = useMemo(() => {
+    const modified: SalesAssumptions = {
+      ...assumptions,
+      winRate: winRatePct / 100,
+      acv,
+    };
+    return projectIncome(compPlan, modified, meetings);
+  }, [compPlan, assumptions, meetings, winRatePct, acv]);
+
+  const delta = projected - targetEarnings;
+
+  // Compute required attainment for interactive scenario
+  const interactiveAttainment = useMemo(() => {
+    const modified: SalesAssumptions = { ...assumptions, winRate: winRatePct / 100, acv };
+    const totalMeetings = meetings * modified.workingWeeksPerYear;
+    const opps = totalMeetings * modified.meetingToOppRate;
+    const deals = opps * modified.winRate;
+    const revenue = deals * modified.acv;
+    return compPlan.annualQuota > 0 ? revenue / compPlan.annualQuota : 0;
+  }, [compPlan, assumptions, meetings, winRatePct, acv]);
+
+  // Static preset scenarios
+  const presets = useMemo(() => [
     {
       label: "+1 meeting/week",
       value: scenarioDelta(compPlan, assumptions, currentWeeklyMeetings, { meetingsDelta: 1 }),
@@ -24,39 +124,101 @@ export default function ScenarioQuickView({ compPlan, assumptions, currentWeekly
       label: "+$5K ACV",
       value: scenarioDelta(compPlan, assumptions, currentWeeklyMeetings, { acvDelta: 5000 }),
     },
-  ];
+  ], [compPlan, assumptions, currentWeeklyMeetings]);
+
+  const isModified = meetings !== currentWeeklyMeetings ||
+    winRatePct !== Math.round(assumptions.winRate * 100) ||
+    acv !== assumptions.acv;
 
   return (
-    <div className="glass-card p-5">
+    <div className="glass-card p-5 md:p-6 glow-teal" style={{ background: "hsl(222 20% 13%)" }}>
+      {/* Header */}
       <div className="flex items-center gap-2 mb-1">
-        <Sparkles className="w-4 h-4 text-primary" />
-        <h3 className="section-title">What If…</h3>
+        <Sparkles className="w-5 h-5 text-primary" />
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-primary">
+          Your Income Upside
+        </h3>
       </div>
-      <p className="text-xs text-muted-foreground mb-4">
-        Small changes, big impact on your{" "}
-        <span className="font-medium text-foreground">{formatDollar(targetEarnings)}</span> target
+      <p className="text-xs text-muted-foreground mb-5">
+        Small changes. Big impact on your{" "}
+        <span className="font-medium text-foreground">{formatDollar(targetEarnings)}</span> target.
       </p>
-      <div className="space-y-2">
-        {scenarios.map((s) => {
-          const delta = s.value - baseline;
-          return (
-            <div
-              key={s.label}
-              className="flex items-center justify-between py-2 border-b border-border/20 last:border-0"
-            >
-              <span className="text-sm text-muted-foreground">{s.label}</span>
-              <div className="flex items-center gap-2">
-                <span className={`text-xs font-mono flex items-center gap-1 ${delta >= 0 ? "text-primary" : "text-destructive"}`}>
-                  <TrendingUp className="w-3 h-3" />
-                  {delta >= 0 ? "+" : ""}{formatDollar(delta)}
-                </span>
-                <span className="text-xs text-muted-foreground font-mono">
-                  → {formatDollar(s.value)}
-                </span>
+
+      {/* Interactive Controls */}
+      <div className="space-y-0 mb-5 border-b border-border/20 pb-4">
+        <Stepper
+          label="Meetings / Week"
+          value={meetings}
+          displayValue={meetings.toString()}
+          onDecrement={() => setMeetings((m) => Math.max(1, m - 1))}
+          onIncrement={() => setMeetings((m) => Math.min(30, m + 1))}
+          min={1}
+          max={30}
+        />
+        <Stepper
+          label="Win Rate"
+          value={winRatePct}
+          displayValue={`${winRatePct}%`}
+          onDecrement={() => setWinRatePct((r) => Math.max(1, r - 1))}
+          onIncrement={() => setWinRatePct((r) => Math.min(80, r + 1))}
+          min={1}
+          max={80}
+        />
+        <Stepper
+          label="ACV"
+          value={acv}
+          displayValue={formatDollar(acv)}
+          onDecrement={() => setAcv((a) => Math.max(1000, a - 1000))}
+          onIncrement={() => setAcv((a) => Math.min(1000000, a + 1000))}
+          min={1000}
+          max={1000000}
+        />
+      </div>
+
+      {/* Live Output */}
+      <div className="rounded-lg bg-secondary/40 p-4 mb-5">
+        <p className="text-xs text-muted-foreground mb-2">With these changes:</p>
+        <div className="flex items-baseline gap-3 mb-3">
+          <span className="text-2xl font-bold font-mono text-primary">
+            <AnimatedDollar value={projected} />
+          </span>
+          <span className={`text-sm font-mono flex items-center gap-1 ${delta >= 0 ? "text-primary" : "text-destructive"}`}>
+            <TrendingUp className="w-3 h-3" />
+            {delta >= 0 ? "+" : ""}{formatDollar(delta)} {delta >= 0 ? "↑" : "↓"}
+          </span>
+        </div>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+          <span className="text-muted-foreground">Required Attainment</span>
+          <span className="font-mono text-foreground text-right">{Math.round(interactiveAttainment * 100)}%</span>
+          <span className="text-muted-foreground">Meetings / Week</span>
+          <span className="font-mono text-foreground text-right">{meetings}</span>
+        </div>
+      </div>
+
+      {/* Static Preset Scenarios */}
+      <div>
+        <p className="text-xs text-muted-foreground mb-2 uppercase tracking-wider">Quick scenarios</p>
+        <div className="space-y-0">
+          {presets.map((s) => {
+            const d = s.value - baseline;
+            return (
+              <div
+                key={s.label}
+                className="flex items-center justify-between py-1.5 border-b border-border/10 last:border-0"
+              >
+                <span className="text-xs text-muted-foreground">{s.label}</span>
+                <div className="flex items-center gap-2">
+                  <span className={`text-xs font-mono ${d >= 0 ? "text-primary" : "text-destructive"}`}>
+                    {d >= 0 ? "+" : ""}{formatDollar(d)}
+                  </span>
+                  <span className="text-xs text-muted-foreground font-mono">
+                    → {formatDollar(s.value)}
+                  </span>
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </div>
   );

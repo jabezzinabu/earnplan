@@ -1,7 +1,9 @@
-import { useState } from "react";
 import { ExecutionPlan, SalesAssumptions } from "@/types/calculator";
 import { formatDollar } from "@/lib/income-plan";
-import { Target, ChevronDown, ChevronUp } from "lucide-react";
+import { Target, ChevronDown } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useState } from "react";
 
 interface Props {
   plan: ExecutionPlan;
@@ -9,12 +11,12 @@ interface Props {
 }
 
 export default function ExecutionPlanCard({ plan, assumptions }: Props) {
-  const [showAnnual, setShowAnnual] = useState(false);
+  const isMobile = useIsMobile();
+  const [open, setOpen] = useState(!isMobile);
 
   const monthlyDeals = plan.dealsRequired / 12;
   const monthlyOpps = plan.oppsRequired / 12;
 
-  // Match StepPreview rows exactly
   const rows = [
     { label: "Required Attainment", value: `${Math.round(plan.requiredAttainment * 100)}% of quota`, highlight: false },
     { label: "Meetings / Day", value: plan.dailyMeetings.toFixed(1), highlight: false },
@@ -32,53 +34,62 @@ export default function ExecutionPlanCard({ plan, assumptions }: Props) {
   ];
 
   return (
-    <div className="glass-card p-5">
-      <div className="flex items-center gap-2 mb-1">
-        <Target className="w-4 h-4 text-primary" />
-        <h3 className="section-title">Your Execution Plan</h3>
-      </div>
-      <p className="text-xs text-muted-foreground mb-4">
-        What it takes to earn{" "}
-        <span className="text-primary font-semibold">{formatDollar(plan.incomeGoal)}</span>
-      </p>
-
-      <div className="space-y-0">
-        {rows.map((row) => (
-          <div
-            key={row.label}
-            className={`flex items-center justify-between py-2 border-b border-border/20 last:border-0 ${
-              row.highlight ? "bg-primary/5 -mx-2 px-2 rounded" : ""
-            }`}
-          >
-            <span className="text-sm text-muted-foreground">{row.label}</span>
-            <span className={`font-mono font-semibold ${row.highlight ? "text-primary" : "text-foreground"}`}>
-              {row.value}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      <button
-        onClick={() => setShowAnnual(!showAnnual)}
-        className="flex items-center gap-1 mt-3 text-xs text-muted-foreground hover:text-foreground transition-colors"
-      >
-        {showAnnual ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-        {showAnnual ? "Hide" : "Show"} annual breakdown
-      </button>
-
-      {showAnnual && (
-        <div className="mt-2 pt-2 border-t border-border/20 space-y-0">
-          {annualRows.map((row) => (
-            <div
-              key={row.label}
-              className="flex items-center justify-between py-1.5"
-            >
-              <span className="text-xs text-muted-foreground">{row.label}</span>
-              <span className="text-xs font-mono text-foreground">{row.value}</span>
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <div className="glass-card p-5">
+        <CollapsibleTrigger className="w-full">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Target className="w-4 h-4 text-primary" />
+              <h3 className="section-title">Your Execution Plan</h3>
             </div>
-          ))}
-        </div>
-      )}
-    </div>
+            <div className="flex items-center gap-3">
+              {!open && (
+                <span className="text-xs font-mono text-muted-foreground">
+                  Required: {Math.round(plan.requiredAttainment * 100)}% of quota
+                </span>
+              )}
+              <ChevronDown
+                className={`w-4 h-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+              />
+            </div>
+          </div>
+        </CollapsibleTrigger>
+
+        <CollapsibleContent>
+          <p className="text-xs text-muted-foreground mb-4 mt-2">
+            What it takes to earn{" "}
+            <span className="text-primary font-semibold">{formatDollar(plan.incomeGoal)}</span>
+          </p>
+
+          <div className="space-y-0">
+            {rows.map((row) => (
+              <div
+                key={row.label}
+                className={`flex items-center justify-between py-2 border-b border-border/20 last:border-0 ${
+                  row.highlight ? "bg-primary/5 -mx-2 px-2 rounded" : ""
+                }`}
+              >
+                <span className="text-sm text-muted-foreground">{row.label}</span>
+                <span className={`font-mono font-semibold ${row.highlight ? "text-primary" : "text-foreground"}`}>
+                  {row.value}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-3 pt-3 border-t border-border/20 space-y-0">
+            {annualRows.map((row) => (
+              <div
+                key={row.label}
+                className="flex items-center justify-between py-1.5"
+              >
+                <span className="text-xs text-muted-foreground">{row.label}</span>
+                <span className="text-xs font-mono text-foreground">{row.value}</span>
+              </div>
+            ))}
+          </div>
+        </CollapsibleContent>
+      </div>
+    </Collapsible>
   );
 }
