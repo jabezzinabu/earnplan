@@ -48,6 +48,7 @@ const App = () => (
             <Route path="/scenarios" element={<ScenariosPage />} />
             <Route path="/commission" element={<CommissionPage />} />
             <Route path="/presets" element={<PresetsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
