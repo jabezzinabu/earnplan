@@ -145,6 +145,7 @@ export default function Dashboard() {
   })();
   const hasIntegrations = integrationSettings && Object.values(integrationSettings).some(Boolean);
 
+  const handleShare = async () => {
     if (!user) {
       toast({ title: "Sign in required", description: "Sign in with Google to share your plan.", variant: "destructive" });
       return;
