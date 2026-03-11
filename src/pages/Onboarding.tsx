@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CommissionPlan, SalesAssumptions, EarnPlanProfile } from "@/types/calculator";
-import { DEFAULT_PLAN } from "@/lib/commission";
+import { DEFAULT_PLAN, deriveCommissionRates } from "@/lib/commission";
 import { SEGMENT_DEFAULTS } from "@/lib/presets";
 import { reverseEngineerPlan, saveProfile } from "@/lib/income-plan";
 import { saveProfileToSupabase } from "@/lib/supabase-data";
