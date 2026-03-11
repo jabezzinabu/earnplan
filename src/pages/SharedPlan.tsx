@@ -5,6 +5,7 @@ import { loadSharedPlan } from "@/lib/supabase-data";
 import { formatDollar } from "@/lib/income-plan";
 import { EarnPlanProfile, ExecutionPlan } from "@/types/calculator";
 import { TrendingUp, Target } from "lucide-react";
+import { SharedPlanSkeleton } from "@/components/ui/skeleton-cards";
 
 export default function SharedPlan() {
   const { token } = useParams<{ token: string }>();
