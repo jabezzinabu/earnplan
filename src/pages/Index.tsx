@@ -55,10 +55,14 @@ export default function Index() {
       }
       if (p) {
         setProfileCompPlan(p.compPlan);
+        // Compute required attainment from income goal
+        const requiredVariable = p.incomeGoal - p.compPlan.baseSalary;
+        const requiredAttainment = solveForAttainment(p.compPlan, requiredVariable);
         setInputs((prev) => ({
           ...prev,
           annualQuota: p!.compPlan.annualQuota,
           acv: p!.assumptions.acv,
+          quotaAttainment: requiredAttainment,
           oppToCloseRate: p!.assumptions.winRate,
           meetingToOppRate: p!.assumptions.meetingToOppRate,
           pipelineCoverageMultiple: p!.assumptions.coverageMultiple,

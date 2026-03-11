@@ -38,7 +38,7 @@ export default function ScenarioQuickView({ compPlan, assumptions, currentWeekly
       </p>
       <div className="space-y-2">
         {scenarios.map((s) => {
-          const delta = s.value - targetEarnings;
+          const delta = s.value - baseline;
           return (
             <div
               key={s.label}
