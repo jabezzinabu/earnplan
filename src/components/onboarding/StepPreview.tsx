@@ -1,0 +1,57 @@
+import { ExecutionPlan } from "@/types/calculator";
+import { formatDollar } from "@/lib/income-plan";
+import { CheckCircle2 } from "lucide-react";
+
+interface Props {
+  plan: ExecutionPlan;
+}
+
+export default function StepPreview({ plan }: Props) {
+  const rows = [
+    { label: "Required Attainment", value: `${Math.round(plan.requiredAttainment * 100)}% of quota` },
+    { label: "Deals Required", value: Math.ceil(plan.dealsRequired).toString() },
+    { label: "Opportunities Needed", value: Math.ceil(plan.oppsRequired).toString() },
+    { label: "Meetings Needed", value: Math.ceil(plan.meetingsRequired).toString() },
+    { label: "Weekly Meetings", value: Math.ceil(plan.weeklyMeetings).toString() },
+    { label: "Meetings / Day", value: plan.dailyMeetings.toFixed(1) },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="text-center space-y-2">
+        <div className="w-14 h-14 rounded-2xl bg-primary/20 flex items-center justify-center mx-auto mb-4">
+          <CheckCircle2 className="w-7 h-7 text-primary" />
+        </div>
+        <h2 className="text-2xl md:text-3xl font-bold text-foreground">
+          Here's your plan
+        </h2>
+        <p className="text-muted-foreground text-sm">
+          Your roadmap to{" "}
+          <span className="text-primary font-semibold">{formatDollar(plan.incomeGoal)}</span>
+        </p>
+      </div>
+
+      <div className="max-w-sm mx-auto glass-card p-6">
+        <div className="flex items-center justify-between mb-4">
+          <span className="text-xs uppercase tracking-wider text-muted-foreground">Income Goal</span>
+          <span className="metric-value text-primary">{formatDollar(plan.incomeGoal)}</span>
+        </div>
+
+        <div className="border-t border-border/40 mb-3" />
+
+        <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-3">
+          Execution Plan
+        </h3>
+
+        {rows.map((row) => (
+          <div key={row.label} className="flex items-center justify-between py-2">
+            <span className="text-sm text-muted-foreground">{row.label}</span>
+            <span className="font-mono font-semibold text-foreground">{row.value}</span>
+          </div>
+        ))}
+
+        <div className="border-t border-border/40 mt-2" />
+      </div>
+    </div>
+  );
+}
