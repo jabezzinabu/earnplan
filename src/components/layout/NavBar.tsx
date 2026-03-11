@@ -159,6 +159,10 @@ export default function NavBar() {
                   Update Plan
                 </DropdownMenuItem>
               )}
+              <DropdownMenuItem onClick={() => navigate("/settings")} className="gap-2">
+                <Settings className="w-4 h-4" />
+                Settings
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleSignOut} className="gap-2 text-destructive">
                 <LogOut className="w-4 h-4" />

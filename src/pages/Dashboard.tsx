@@ -8,6 +8,7 @@ import ScenarioQuickView from "@/components/dashboard/ScenarioQuickView";
 import WeeklyInputModal from "@/components/dashboard/WeeklyInputModal";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate, Link } from "react-router-dom";
+import {
   loadProfile,
   loadWeeklyData,
   saveWeeklyData,
@@ -22,9 +23,10 @@ import {
   saveWeeklyToSupabase,
   createSharedPlan,
 } from "@/lib/supabase-data";
+import { exportPlanCSV } from "@/lib/csv-export";
 import { EarnPlanProfile, WeeklyPerformance, PaceStatus } from "@/types/calculator";
 import { Button } from "@/components/ui/button";
-import { Share2, Copy, Check } from "lucide-react";
+import { Share2, Copy, Check, Download, Plug } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
 const STATUS_CONFIG: Record<PaceStatus, { emoji: string; label: string; color: string }> = {
