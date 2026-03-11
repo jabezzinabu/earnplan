@@ -14,16 +14,320 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      comp_plans: {
+        Row: {
+          annual_quota: number
+          base_salary: number
+          commission_model: string
+          created_at: string
+          id: string
+          ote: number
+          simple_rate: number
+          tiers: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          annual_quota: number
+          base_salary: number
+          commission_model?: string
+          created_at?: string
+          id?: string
+          ote: number
+          simple_rate?: number
+          tiers?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          annual_quota?: number
+          base_salary?: number
+          commission_model?: string
+          created_at?: string
+          id?: string
+          ote?: number
+          simple_rate?: number
+          tiers?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      income_goals: {
+        Row: {
+          created_at: string
+          id: string
+          target_amount: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          target_amount: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          target_amount?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      performance_data: {
+        Row: {
+          created_at: string
+          id: string
+          meetings_held: number
+          opps_closed_won: number
+          opps_created: number
+          revenue_closed: number
+          source: string
+          user_id: string
+          week_start: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          meetings_held?: number
+          opps_closed_won?: number
+          opps_created?: number
+          revenue_closed?: number
+          source?: string
+          user_id: string
+          week_start: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          meetings_held?: number
+          opps_closed_won?: number
+          opps_created?: number
+          revenue_closed?: number
+          source?: string
+          user_id?: string
+          week_start?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          email: string | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      sales_assumptions: {
+        Row: {
+          acv: number
+          coverage_multiple: number
+          created_at: string
+          id: string
+          industry: string
+          meeting_to_opp_rate: number
+          sales_cycle_days: number
+          sales_motion: string
+          segment: string
+          updated_at: string
+          user_id: string
+          win_rate: number
+          working_days_per_week: number
+          working_weeks_per_year: number
+        }
+        Insert: {
+          acv: number
+          coverage_multiple?: number
+          created_at?: string
+          id?: string
+          industry?: string
+          meeting_to_opp_rate: number
+          sales_cycle_days?: number
+          sales_motion?: string
+          segment?: string
+          updated_at?: string
+          user_id: string
+          win_rate: number
+          working_days_per_week?: number
+          working_weeks_per_year?: number
+        }
+        Update: {
+          acv?: number
+          coverage_multiple?: number
+          created_at?: string
+          id?: string
+          industry?: string
+          meeting_to_opp_rate?: number
+          sales_cycle_days?: number
+          sales_motion?: string
+          segment?: string
+          updated_at?: string
+          user_id?: string
+          win_rate?: number
+          working_days_per_week?: number
+          working_weeks_per_year?: number
+        }
+        Relationships: []
+      }
+      scenarios: {
+        Row: {
+          assumptions_snapshot: Json
+          created_at: string
+          id: string
+          name: string
+          projected_income: number | null
+          user_id: string
+        }
+        Insert: {
+          assumptions_snapshot?: Json
+          created_at?: string
+          id?: string
+          name: string
+          projected_income?: number | null
+          user_id: string
+        }
+        Update: {
+          assumptions_snapshot?: Json
+          created_at?: string
+          id?: string
+          name?: string
+          projected_income?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      shared_plans: {
+        Row: {
+          created_at: string
+          id: string
+          plan_snapshot: Json
+          share_token: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          plan_snapshot: Json
+          share_token?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          plan_snapshot?: Json
+          share_token?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      team_members: {
+        Row: {
+          created_at: string
+          id: string
+          team_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          team_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          team_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_members_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teams: {
+        Row: {
+          created_at: string
+          id: string
+          manager_id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          manager_id: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          manager_id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "rep" | "manager"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +454,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["rep", "manager"],
+    },
   },
 } as const
