@@ -90,6 +90,15 @@ export async function loadProfileFromSupabase(
   const cp = compRes.data;
   const sa = assumRes.data;
 
+  // Restore Infinity in tier maxAttainment (lost during JSON serialization)
+  const rawTiers = (cp.tiers as any[]) || [];
+  const sanitizedTiers = rawTiers.map((t: any) => ({
+    ...t,
+    maxAttainment: (t.maxAttainment == null || t.maxAttainment >= 999) ? Infinity : Number(t.maxAttainment),
+    minAttainment: Number(t.minAttainment),
+    rate: Number(t.rate),
+  }));
+
   return {
     incomeGoal: Number(goalRes.data.target_amount),
     compPlan: {
@@ -97,7 +106,7 @@ export async function loadProfileFromSupabase(
       ote: Number(cp.ote),
       model: cp.commission_model as "simple" | "tiered",
       simpleRate: Number(cp.simple_rate),
-      tiers: (cp.tiers as any[]) || [],
+      tiers: sanitizedTiers,
       annualQuota: Number(cp.annual_quota),
     },
     assumptions: {

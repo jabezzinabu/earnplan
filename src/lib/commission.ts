@@ -37,7 +37,8 @@ export function calculateCommission(
     variableComp = 0;
     for (const tier of plan.tiers) {
       if (attainment <= tier.minAttainment) break;
-      const effectiveMax = Math.min(attainment, tier.maxAttainment);
+      const tierMax = (tier.maxAttainment == null || !isFinite(tier.maxAttainment)) ? Infinity : tier.maxAttainment;
+      const effectiveMax = Math.min(attainment, tierMax);
       const revenueInTier = plan.annualQuota * (effectiveMax - tier.minAttainment);
       variableComp += revenueInTier * tier.rate;
     }
