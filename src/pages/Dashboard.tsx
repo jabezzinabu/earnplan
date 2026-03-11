@@ -3,7 +3,6 @@ import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import AppLayout from "@/components/layout/AppLayout";
 import ExecutionPlanCard from "@/components/dashboard/ExecutionPlanCard";
-import PaceTracker from "@/components/dashboard/PaceTracker";
 import ScenarioQuickView from "@/components/dashboard/ScenarioQuickView";
 import WeeklyInputModal from "@/components/dashboard/WeeklyInputModal";
 import { useAuth } from "@/contexts/AuthContext";
@@ -13,8 +12,6 @@ import {
   saveWeeklyData,
   saveProfile,
   reverseEngineerPlan,
-  getProjectedEarnings,
-  calculatePaceStatus,
   formatDollar,
 } from "@/lib/income-plan";
 import {
@@ -24,18 +21,12 @@ import {
   createSharedPlan,
 } from "@/lib/supabase-data";
 import { exportPlanCSV } from "@/lib/csv-export";
-import { EarnPlanProfile, WeeklyPerformance, PaceStatus } from "@/types/calculator";
+import { EarnPlanProfile, WeeklyPerformance } from "@/types/calculator";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Share2, Copy, Check, Download, Plug, LogIn, SlidersHorizontal } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
-import { DashboardHeaderSkeleton, ExecutionCardSkeleton, PaceTrackerSkeleton } from "@/components/ui/skeleton-cards";
-
-const STATUS_CONFIG: Record<PaceStatus, { emoji: string; label: string; color: string }> = {
-  "on-pace": { emoji: "🟢", label: "On Pace", color: "text-primary" },
-  "slightly-behind": { emoji: "🟡", label: "Slightly Behind", color: "text-accent" },
-  "off-pace": { emoji: "🔴", label: "Off Pace", color: "text-destructive" },
-};
+import { DashboardHeaderSkeleton, ExecutionCardSkeleton } from "@/components/ui/skeleton-cards";
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -66,7 +57,6 @@ export default function Dashboard() {
       w = await loadWeeklyFromSupabase(user.id);
     }
 
-    // Fallback to localStorage
     if (!p) {
       p = loadProfile();
       w = loadWeeklyData();
@@ -86,7 +76,6 @@ export default function Dashboard() {
     }
   };
 
-  // Build adjusted profile for live tuning
   const activeProfile = useMemo(() => {
     if (!profile) return null;
     return {
@@ -105,17 +94,7 @@ export default function Dashboard() {
     [activeProfile]
   );
 
-  // Target-based: show income goal as projected earnings (what you'll earn if you hit the plan)
   const targetEarnings = activeProfile ? activeProfile.incomeGoal : 0;
-  
-  // Pace-based: if they have weekly data, show actual projected vs target
-  const paceEarnings = activeProfile && executionPlan
-    ? getProjectedEarnings(activeProfile, weeklyData, executionPlan)
-    : 0;
-  
-  const hasPaceData = weeklyData.length > 0;
-  const status = activeProfile ? calculatePaceStatus(paceEarnings, activeProfile.incomeGoal) : "off-pace" as PaceStatus;
-  const statusCfg = STATUS_CONFIG[status];
 
   if (loading) {
     return (
@@ -124,7 +103,6 @@ export default function Dashboard() {
           <DashboardHeaderSkeleton />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <ExecutionCardSkeleton />
-            <PaceTrackerSkeleton />
           </div>
         </div>
       </AppLayout>
@@ -132,23 +110,6 @@ export default function Dashboard() {
   }
 
   if (!activeProfile || !executionPlan) return null;
-
-  const thisWeek = weeklyData.length > 0 ? weeklyData[weeklyData.length - 1] : null;
-
-  const paceItems = [
-    {
-      label: "Meetings",
-      current: thisWeek?.meetingsHeld ?? 0,
-      target: Math.ceil(executionPlan.weeklyMeetings),
-    },
-    {
-      label: "Opportunities",
-      current: thisWeek?.oppsCreated ?? 0,
-      target: Math.ceil(
-        executionPlan.oppsRequired / activeProfile.assumptions.workingWeeksPerYear
-      ),
-    },
-  ];
 
   const handleWeeklyLog = async (data: WeeklyPerformance) => {
     const idx = weeklyData.findIndex((w) => w.weekStart === data.weekStart);
@@ -165,7 +126,7 @@ export default function Dashboard() {
       await saveWeeklyToSupabase(user.id, data);
     }
 
-    toast({ title: "Week logged!", description: "Your pace has been updated." });
+    toast({ title: "Week logged!", description: "Your data has been saved." });
   };
 
   const handleExportCSV = () => {
@@ -240,31 +201,12 @@ export default function Dashboard() {
               </p>
             </div>
             <div className="text-left sm:text-right">
-              {hasPaceData ? (
-                <>
-                  <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">
-                    Current Pace
-                  </p>
-                  <p className="metric-value-lg text-foreground">
-                    {formatDollar(paceEarnings)}
-                  </p>
-                  <p className={`text-sm font-medium mt-0.5 ${statusCfg.color}`}>
-                    {statusCfg.emoji} {statusCfg.label}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">
-                    Required Attainment
-                  </p>
-                  <p className="metric-value-lg text-foreground">
-                    {Math.round(executionPlan.requiredAttainment * 100)}%
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Log a week to see your pace
-                  </p>
-                </>
-              )}
+              <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">
+                Required Attainment
+              </p>
+              <p className="metric-value-lg text-foreground">
+                {Math.round(executionPlan.requiredAttainment * 100)}%
+              </p>
             </div>
           </div>
 
@@ -392,26 +334,17 @@ export default function Dashboard() {
             transition={{ delay: 0.15 }}
             className="space-y-5"
           >
-            <div className="flex items-center justify-between">
-              <div />
+            <div className="flex items-center justify-end">
               <WeeklyInputModal onSave={handleWeeklyLog} />
             </div>
-            <PaceTracker items={paceItems} />
+            <ScenarioQuickView
+              compPlan={activeProfile.compPlan}
+              assumptions={activeProfile.assumptions}
+              currentWeeklyMeetings={Math.ceil(executionPlan.weeklyMeetings)}
+              targetEarnings={targetEarnings}
+            />
           </motion.div>
         </div>
-
-        {/* Scenario quick view */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          <ScenarioQuickView
-            compPlan={activeProfile.compPlan}
-            assumptions={activeProfile.assumptions}
-            currentWeeklyMeetings={Math.ceil(executionPlan.weeklyMeetings)}
-          />
-        </motion.div>
       </div>
     </AppLayout>
   );

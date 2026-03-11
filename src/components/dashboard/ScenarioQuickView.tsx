@@ -6,11 +6,10 @@ interface Props {
   compPlan: CommissionPlan;
   assumptions: SalesAssumptions;
   currentWeeklyMeetings: number;
+  targetEarnings: number;
 }
 
-export default function ScenarioQuickView({ compPlan, assumptions, currentWeeklyMeetings }: Props) {
-  const baseline = projectIncome(compPlan, assumptions, currentWeeklyMeetings);
-
+export default function ScenarioQuickView({ compPlan, assumptions, currentWeeklyMeetings, targetEarnings }: Props) {
   const scenarios = [
     {
       label: "+1 meeting/week",
@@ -34,11 +33,11 @@ export default function ScenarioQuickView({ compPlan, assumptions, currentWeekly
       </div>
       <p className="text-xs text-muted-foreground mb-4">
         Small changes, big impact on your{" "}
-        <span className="font-medium text-foreground">{formatDollar(baseline)}</span> baseline
+        <span className="font-medium text-foreground">{formatDollar(targetEarnings)}</span> target
       </p>
       <div className="space-y-2">
         {scenarios.map((s) => {
-          const delta = s.value - baseline;
+          const delta = s.value - targetEarnings;
           return (
             <div
               key={s.label}
@@ -46,9 +45,9 @@ export default function ScenarioQuickView({ compPlan, assumptions, currentWeekly
             >
               <span className="text-sm text-muted-foreground">{s.label}</span>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-mono text-primary flex items-center gap-1">
+                <span className={`text-xs font-mono flex items-center gap-1 ${delta >= 0 ? "text-primary" : "text-destructive"}`}>
                   <TrendingUp className="w-3 h-3" />
-                  +{formatDollar(delta)}
+                  {delta >= 0 ? "+" : ""}{formatDollar(delta)}
                 </span>
                 <span className="text-xs text-muted-foreground font-mono">
                   → {formatDollar(s.value)}

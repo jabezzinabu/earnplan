@@ -13,29 +13,26 @@ export default function ExecutionPlanCard({ plan, assumptions }: Props) {
 
   const monthlyDeals = plan.dealsRequired / 12;
   const monthlyOpps = plan.oppsRequired / 12;
-  const weeklyOpps = assumptions
-    ? plan.oppsRequired / assumptions.workingWeeksPerYear
-    : plan.oppsRequired / 48;
 
+  // Match StepPreview rows exactly
   const rows = [
+    { label: "Required Attainment", value: `${Math.round(plan.requiredAttainment * 100)}% of quota`, highlight: false },
     { label: "Meetings / Day", value: plan.dailyMeetings.toFixed(1), highlight: false },
     { label: "Meetings / Week", value: Math.ceil(plan.weeklyMeetings).toString(), highlight: true },
-    { label: "Opps / Week", value: weeklyOpps.toFixed(1), highlight: false },
     { label: "Opps / Month", value: monthlyOpps.toFixed(1), highlight: false },
     { label: "Deals / Month", value: monthlyDeals.toFixed(1), highlight: true },
+    { label: "Monthly Pipeline", value: formatDollar(plan.monthlyPipeline), highlight: false },
   ];
 
   const annualRows = [
     { label: "Annual Deals", value: Math.ceil(plan.dealsRequired).toString() },
     { label: "Annual Opps", value: Math.ceil(plan.oppsRequired).toString() },
     { label: "Annual Meetings", value: Math.ceil(plan.meetingsRequired).toString() },
-    { label: "Required Attainment", value: `${Math.round(plan.requiredAttainment * 100)}%` },
-    { label: "Monthly Pipeline", value: formatDollar(plan.monthlyPipeline) },
+    { label: "Required Revenue", value: formatDollar(plan.requiredRevenue) },
   ];
 
   return (
     <div className="glass-card p-5">
-      {/* Income goal header */}
       <div className="flex items-center gap-2 mb-1">
         <Target className="w-4 h-4 text-primary" />
         <h3 className="section-title">Your Execution Plan</h3>
@@ -45,7 +42,6 @@ export default function ExecutionPlanCard({ plan, assumptions }: Props) {
         <span className="text-primary font-semibold">{formatDollar(plan.incomeGoal)}</span>
       </p>
 
-      {/* Main motivational metrics */}
       <div className="space-y-0">
         {rows.map((row) => (
           <div
@@ -62,7 +58,6 @@ export default function ExecutionPlanCard({ plan, assumptions }: Props) {
         ))}
       </div>
 
-      {/* Collapsible annual breakdown */}
       <button
         onClick={() => setShowAnnual(!showAnnual)}
         className="flex items-center gap-1 mt-3 text-xs text-muted-foreground hover:text-foreground transition-colors"
