@@ -347,7 +347,7 @@ export default function Dashboard() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
         >
-          <ExecutionPlanCard plan={executionPlan} assumptions={activeProfile.assumptions} />
+          <ExecutionPlanCard plan={savedExecutionPlan!} assumptions={profile!.assumptions} />
         </motion.div>
 
         {/* Log This Week + Re-check */}
