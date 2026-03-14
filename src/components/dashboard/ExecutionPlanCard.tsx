@@ -20,7 +20,7 @@ export default function ExecutionPlanCard({ plan, assumptions }: Props) {
   const rows = [
     { label: "Required Attainment", value: `${Math.round(plan.requiredAttainment * 100)}% of quota`, highlight: false },
     { label: "Meetings / Day", value: plan.dailyMeetings.toFixed(1), highlight: false },
-    { label: "Meetings / Week", value: Math.ceil(plan.weeklyMeetings).toString(), highlight: true },
+    { label: "Meetings / Week", value: plan.weeklyMeetings.toFixed(1), highlight: true },
     { label: "Opps / Month", value: monthlyOpps.toFixed(1), highlight: false },
     { label: "Deals / Month", value: monthlyDeals.toFixed(1), highlight: true },
     { label: "Monthly Pipeline", value: formatDollar(plan.monthlyPipeline), highlight: false },
