@@ -71,7 +71,7 @@ function AnimatedDollar({ value }: { value: number }) {
 }
 
 export default function ScenarioQuickView({ compPlan, assumptions, executionPlan, targetEarnings }: Props) {
-  const currentWeeklyMeetings = Math.ceil(executionPlan.weeklyMeetings);
+  const currentWeeklyMeetings = executionPlan.weeklyMeetings;
   const savedWinRatePct = Math.round(assumptions.winRate * 100);
   const savedAcv = assumptions.acv;
 
