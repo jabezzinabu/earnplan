@@ -88,7 +88,7 @@ export default function StepCompPlan({ plan, onChange }: Props) {
     onChange(updated);
   };
 
-  const LivePreview = ({ useDerived }: { useDerived: boolean }) => {
+  const renderLivePreview = (useDerived: boolean) => {
     const tiers = useDerived ? rates.tiers : plan.tiers;
     const baseRate = useDerived ? rates.simpleRate : plan.simpleRate;
     const variable = plan.ote - plan.baseSalary;
@@ -141,7 +141,7 @@ export default function StepCompPlan({ plan, onChange }: Props) {
     );
   };
 
-  const BaseFields = ({ update }: { update: typeof updateQuick }) => (
+  const renderBaseFields = (update: typeof updateQuick) => (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1">
@@ -233,7 +233,7 @@ export default function StepCompPlan({ plan, onChange }: Props) {
       <div className="max-w-md mx-auto">
         {selectedPath === "quick" && (
           <div className="space-y-3 md:space-y-5 animate-in fade-in duration-300">
-            <BaseFields update={updateQuick} />
+            {renderBaseFields(updateQuick)}
 
             <div className="space-y-1.5">
               <Label className="text-xs">Commission Model</Label>
@@ -248,13 +248,13 @@ export default function StepCompPlan({ plan, onChange }: Props) {
               </Tabs>
             </div>
 
-            <LivePreview useDerived={true} />
+            {renderLivePreview(true)}
           </div>
         )}
 
         {selectedPath === "rates" && (
           <div className="space-y-3 md:space-y-5 animate-in fade-in duration-300">
-            <BaseFields update={updateRates} />
+            {renderBaseFields(updateRates)}
 
             <div className="space-y-1.5">
               <Label className="text-xs">Commission Model</Label>
@@ -299,7 +299,7 @@ export default function StepCompPlan({ plan, onChange }: Props) {
               />
             )}
 
-            <LivePreview useDerived={false} />
+            {renderLivePreview(false)}
           </div>
         )}
 
