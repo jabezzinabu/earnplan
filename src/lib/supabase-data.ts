@@ -136,6 +136,16 @@ export async function loadProfileFromSupabase(
   return profile;
 }
 
+// ── Reset profile in Supabase ──
+
+export async function resetProfileInSupabase(userId: string): Promise<void> {
+  await Promise.all([
+    supabase.from("income_goals").delete().eq("user_id", userId),
+    supabase.from("comp_plans").delete().eq("user_id", userId),
+    supabase.from("sales_assumptions").delete().eq("user_id", userId),
+  ]);
+}
+
 // ── Weekly performance ──
 
 export async function saveWeeklyToSupabase(
