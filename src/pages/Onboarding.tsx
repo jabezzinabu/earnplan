@@ -62,6 +62,9 @@ export default function Onboarding() {
 
     if (user) {
       await saveProfileToSupabase(user.id, profile);
+      // Also save as a scenario so it appears on the Scenarios page
+      const scenarioName = `My Plan – ${new Date().toLocaleDateString()}`;
+      await saveScenarioToSupabase(user.id, scenarioName, profile, executionPlan);
     }
 
     toast({ title: "Plan saved!", description: "Your income plan is ready." });
