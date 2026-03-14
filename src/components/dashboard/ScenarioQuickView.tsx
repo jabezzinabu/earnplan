@@ -98,7 +98,7 @@ export default function ScenarioQuickView({ compPlan, assumptions, executionPlan
     return projectIncome(compPlan, modified, meetings);
   }, [compPlan, assumptions, meetings, winRatePct, acv]);
 
-  const delta = projected - targetEarnings;
+  const delta = projected - baseline;
 
   // Compute required attainment for interactive scenario
   const interactiveAttainment = useMemo(() => {

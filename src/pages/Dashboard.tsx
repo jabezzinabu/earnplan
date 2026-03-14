@@ -97,6 +97,12 @@ export default function Dashboard() {
     [activeProfile]
   );
 
+  // Saved execution plan — derived from original profile, never from adjust sliders
+  const savedExecutionPlan = useMemo(
+    () => profile ? reverseEngineerPlan(profile.incomeGoal, profile.compPlan, profile.assumptions) : null,
+    [profile]
+  );
+
   const targetEarnings = activeProfile ? activeProfile.incomeGoal : 0;
 
   if (loading) {
@@ -328,10 +334,10 @@ export default function Dashboard() {
           transition={{ delay: 0.1 }}
         >
           <ScenarioQuickView
-            compPlan={activeProfile.compPlan}
-            assumptions={activeProfile.assumptions}
-            executionPlan={executionPlan}
-            targetEarnings={targetEarnings}
+            compPlan={profile!.compPlan}
+            assumptions={profile!.assumptions}
+            executionPlan={savedExecutionPlan!}
+            targetEarnings={profile!.incomeGoal}
           />
         </motion.div>
 
@@ -341,7 +347,7 @@ export default function Dashboard() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
         >
-          <ExecutionPlanCard plan={executionPlan} assumptions={activeProfile.assumptions} />
+          <ExecutionPlanCard plan={savedExecutionPlan!} assumptions={profile!.assumptions} />
         </motion.div>
 
         {/* Log This Week + Re-check */}
