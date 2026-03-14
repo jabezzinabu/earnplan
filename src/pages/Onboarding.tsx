@@ -86,7 +86,7 @@ export default function Onboarding() {
   const showNavButtons = step !== 3;
 
   return (
-    <div className="h-screen bg-background flex flex-col overflow-hidden fixed inset-0">
+    <div className="min-h-screen h-[100svh] bg-background flex flex-col overflow-hidden">
       {/* Fixed progress bar */}
       <div className="shrink-0 border-b border-border/30 bg-background/80 backdrop-blur-lg safe-top">
         <div className="max-w-2xl mx-auto px-4 py-3">
