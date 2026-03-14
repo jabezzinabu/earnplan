@@ -103,7 +103,7 @@ export async function loadProfileFromSupabase(
   const rawWinRate = Number(sa.win_rate);
   const rawMeetingToOppRate = Number(sa.meeting_to_opp_rate);
 
-  return {
+  const profile: EarnPlanProfile = {
     incomeGoal: Number(goalRes.data.target_amount),
     compPlan: {
       baseSalary: Number(cp.base_salary),
@@ -126,6 +126,14 @@ export async function loadProfileFromSupabase(
       workingDaysPerWeek: Number(sa.working_days_per_week),
     },
   };
+
+  // Check for corrupted data
+  if (isProfileCorrupted(profile)) {
+    await resetProfileInSupabase(userId);
+    return null;
+  }
+
+  return profile;
 }
 
 // ── Weekly performance ──
