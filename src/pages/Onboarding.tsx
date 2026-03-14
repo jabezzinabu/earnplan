@@ -7,7 +7,7 @@ import { CommissionPlan, SalesAssumptions, EarnPlanProfile } from "@/types/calcu
 import { DEFAULT_PLAN, deriveCommissionRates } from "@/lib/commission";
 import { SEGMENT_DEFAULTS } from "@/lib/presets";
 import { reverseEngineerPlan, saveProfile } from "@/lib/income-plan";
-import { saveProfileToSupabase } from "@/lib/supabase-data";
+import { saveProfileToSupabase, saveScenarioToSupabase } from "@/lib/supabase-data";
 import { useAuth } from "@/contexts/AuthContext";
 import { RealisticScenario } from "@/lib/assumption-coach";
 import StepIncomeGoal from "@/components/onboarding/StepIncomeGoal";
@@ -62,6 +62,9 @@ export default function Onboarding() {
 
     if (user) {
       await saveProfileToSupabase(user.id, profile);
+      // Also save as a scenario so it appears on the Scenarios page
+      const scenarioName = `My Plan – ${new Date().toLocaleDateString()}`;
+      await saveScenarioToSupabase(user.id, scenarioName, profile, executionPlan);
     }
 
     toast({ title: "Plan saved!", description: "Your income plan is ready." });

@@ -186,6 +186,82 @@ export async function createSharedPlan(
   return data.share_token;
 }
 
+// ── Scenarios ──
+
+export interface SavedScenario {
+  id: string;
+  name: string;
+  created_at: string;
+  projected_income: number | null;
+  assumptions_snapshot: {
+    profile: EarnPlanProfile;
+    executionPlan: ExecutionPlan;
+  };
+}
+
+export async function saveScenarioToSupabase(
+  userId: string,
+  name: string,
+  profile: EarnPlanProfile,
+  executionPlan: ExecutionPlan
+): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("scenarios")
+    .insert({
+      user_id: userId,
+      name,
+      projected_income: executionPlan.incomeGoal,
+      assumptions_snapshot: { profile, executionPlan } as any,
+    })
+    .select("id")
+    .single();
+
+  if (error || !data) return null;
+  return data.id;
+}
+
+export async function loadScenariosFromSupabase(
+  userId: string
+): Promise<SavedScenario[]> {
+  const { data } = await supabase
+    .from("scenarios")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (!data) return [];
+  return data.map((d) => ({
+    id: d.id,
+    name: d.name,
+    created_at: d.created_at,
+    projected_income: d.projected_income ? Number(d.projected_income) : null,
+    assumptions_snapshot: d.assumptions_snapshot as any,
+  }));
+}
+
+export async function deleteScenarioFromSupabase(id: string): Promise<void> {
+  await supabase.from("scenarios").delete().eq("id", id);
+}
+
+export async function duplicateScenarioInSupabase(
+  userId: string,
+  scenario: SavedScenario
+): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("scenarios")
+    .insert({
+      user_id: userId,
+      name: `${scenario.name} (copy)`,
+      projected_income: scenario.projected_income,
+      assumptions_snapshot: scenario.assumptions_snapshot as any,
+    })
+    .select("id")
+    .single();
+
+  if (error || !data) return null;
+  return data.id;
+}
+
 export async function loadSharedPlan(
   token: string
 ): Promise<{
