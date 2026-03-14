@@ -71,7 +71,7 @@ function AnimatedDollar({ value }: { value: number }) {
 }
 
 export default function ScenarioQuickView({ compPlan, assumptions, executionPlan, targetEarnings }: Props) {
-  const currentWeeklyMeetings = Math.ceil(executionPlan.weeklyMeetings);
+  const currentWeeklyMeetings = executionPlan.weeklyMeetings;
   const savedWinRatePct = Math.round(assumptions.winRate * 100);
   const savedAcv = assumptions.acv;
 
@@ -169,7 +169,7 @@ export default function ScenarioQuickView({ compPlan, assumptions, executionPlan
         <Stepper
           label="Meetings / Week"
           value={meetings}
-          displayValue={meetings.toString()}
+          displayValue={Number.isInteger(meetings) ? meetings.toString() : meetings.toFixed(1)}
           onDecrement={() => setMeetings((m) => Math.max(1, m - 1))}
           onIncrement={() => setMeetings((m) => Math.min(30, m + 1))}
           min={1}
@@ -234,7 +234,7 @@ export default function ScenarioQuickView({ compPlan, assumptions, executionPlan
               <span className="text-muted-foreground">Required Attainment</span>
               <span className="font-mono text-foreground text-right">{Math.round(interactiveAttainment * 100)}%</span>
               <span className="text-muted-foreground">Meetings / Week</span>
-              <span className="font-mono text-foreground text-right">{meetings}</span>
+              <span className="font-mono text-foreground text-right">{Number.isInteger(meetings) ? meetings : meetings.toFixed(1)}</span>
             </div>
           </>
         )}
