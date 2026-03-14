@@ -52,7 +52,6 @@ export default function Onboarding() {
     if (step === 0) return incomeGoal > 0;
     if (step === 1) return compPlan.baseSalary > 0 && compPlan.ote > compPlan.baseSalary;
     if (step === 2) return assumptions.acv > 0 && assumptions.winRate > 0;
-    // Step 3 (AssumptionCoach) handles its own advancement
     return true;
   };
 
@@ -62,7 +61,6 @@ export default function Onboarding() {
 
     if (user) {
       await saveProfileToSupabase(user.id, profile);
-      // Also save as a scenario so it appears on the Scenarios page
       const scenarioName = `My Plan – ${new Date().toLocaleDateString()}`;
       await saveScenarioToSupabase(user.id, scenarioName, profile, executionPlan);
     }
@@ -79,19 +77,18 @@ export default function Onboarding() {
       acv: scenario.acv,
       coverageMultiple: scenario.coverageMultiple,
     }));
-    setStep(4); // Advance to Preview
+    setStep(4);
   };
 
   const next = () => setStep((s) => Math.min(s + 1, STEP_COUNT - 1));
   const prev = () => setStep((s) => Math.max(s - 1, 0));
 
-  // Steps 0-2 use standard nav, step 3 (coach) handles its own buttons, step 4 has Save
   const showNavButtons = step !== 3;
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      {/* Progress bar */}
-      <div className="border-b border-border/30 bg-background/80 backdrop-blur-lg">
+    <div className="h-[100dvh] bg-background flex flex-col overflow-hidden">
+      {/* Fixed progress bar */}
+      <div className="shrink-0 border-b border-border/30 bg-background/80 backdrop-blur-lg safe-top">
         <div className="max-w-2xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs text-muted-foreground">
@@ -109,9 +106,9 @@ export default function Onboarding() {
         </div>
       </div>
 
-      {/* Step content */}
-      <div className="flex-1 flex items-center justify-center px-4 py-8">
-        <div className="w-full max-w-lg">
+      {/* Scrollable content area */}
+      <div className="flex-1 overflow-y-auto overscroll-contain">
+        <div className="w-full max-w-lg mx-auto px-4 py-4 md:py-8">
           <AnimatePresence mode="wait">
             <motion.div
               key={step}
@@ -144,10 +141,10 @@ export default function Onboarding() {
         </div>
       </div>
 
-      {/* Navigation buttons */}
+      {/* Fixed navigation footer */}
       {showNavButtons && (
-        <div className="border-t border-border/30 bg-background/80 backdrop-blur-lg">
-          <div className="max-w-lg mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="shrink-0 border-t border-border/30 bg-background/80 backdrop-blur-lg safe-bottom">
+          <div className="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
             <Button
               variant="ghost"
               onClick={step === 0 ? () => navigate("/") : prev}
