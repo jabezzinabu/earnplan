@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { CommissionPlan, SalesAssumptions, ExecutionPlan } from "@/types/calculator";
 import { projectIncome, scenarioDelta, formatDollar, solveForAttainment } from "@/lib/income-plan";
-import { Sparkles, TrendingUp, Minus, Plus, ArrowUpRight } from "lucide-react";
+import { Sparkles, TrendingUp, Minus, Plus, ArrowUpRight, RotateCcw } from "lucide-react";
 import { motion, useSpring, useTransform } from "framer-motion";
 
 interface Props {
@@ -72,18 +72,32 @@ function AnimatedDollar({ value }: { value: number }) {
 
 export default function ScenarioQuickView({ compPlan, assumptions, executionPlan, targetEarnings }: Props) {
   const currentWeeklyMeetings = Math.ceil(executionPlan.weeklyMeetings);
+  const savedWinRatePct = Math.round(assumptions.winRate * 100);
+  const savedAcv = assumptions.acv;
 
-  const [meetings, setMeetings] = useState(currentWeeklyMeetings + 1);
-  const [winRatePct, setWinRatePct] = useState(Math.round(assumptions.winRate * 100));
-  const [acv, setAcv] = useState(assumptions.acv);
+  // Default to SAVED values (not +1)
+  const [meetings, setMeetings] = useState(currentWeeklyMeetings);
+  const [winRatePct, setWinRatePct] = useState(savedWinRatePct);
+  const [acv, setAcv] = useState(savedAcv);
   const [appliedIndex, setAppliedIndex] = useState<number | null>(null);
 
   // Sync defaults when profile changes
   useEffect(() => {
-    setMeetings(Math.ceil(executionPlan.weeklyMeetings) + 1);
+    setMeetings(currentWeeklyMeetings);
     setWinRatePct(Math.round(assumptions.winRate * 100));
     setAcv(assumptions.acv);
   }, [executionPlan.weeklyMeetings, assumptions.winRate, assumptions.acv]);
+
+  const isAtDefault =
+    meetings === currentWeeklyMeetings &&
+    winRatePct === savedWinRatePct &&
+    acv === savedAcv;
+
+  const resetToDefaults = () => {
+    setMeetings(currentWeeklyMeetings);
+    setWinRatePct(savedWinRatePct);
+    setAcv(savedAcv);
+  };
 
   const baseline = useMemo(
     () => projectIncome(compPlan, assumptions, currentWeeklyMeetings),
@@ -112,34 +126,29 @@ export default function ScenarioQuickView({ compPlan, assumptions, executionPlan
   }, [compPlan, assumptions, meetings, winRatePct, acv]);
 
   // Static preset scenarios
-  const savedWinRatePct = Math.round(assumptions.winRate * 100);
   const presets = useMemo(() => [
     {
       label: "+1 meeting/week",
       value: scenarioDelta(compPlan, assumptions, currentWeeklyMeetings, { meetingsDelta: 1 }),
-      apply: () => { setMeetings(currentWeeklyMeetings + 1); setWinRatePct(savedWinRatePct); setAcv(assumptions.acv); },
+      apply: () => { setMeetings(currentWeeklyMeetings + 1); setWinRatePct(savedWinRatePct); setAcv(savedAcv); },
     },
     {
       label: "+5% win rate",
       value: scenarioDelta(compPlan, assumptions, currentWeeklyMeetings, { winRateDelta: 0.05 }),
-      apply: () => { setMeetings(currentWeeklyMeetings); setWinRatePct(savedWinRatePct + 5); setAcv(assumptions.acv); },
+      apply: () => { setMeetings(currentWeeklyMeetings); setWinRatePct(savedWinRatePct + 5); setAcv(savedAcv); },
     },
     {
       label: "+$5K ACV",
       value: scenarioDelta(compPlan, assumptions, currentWeeklyMeetings, { acvDelta: 5000 }),
-      apply: () => { setMeetings(currentWeeklyMeetings); setWinRatePct(savedWinRatePct); setAcv(assumptions.acv + 5000); },
+      apply: () => { setMeetings(currentWeeklyMeetings); setWinRatePct(savedWinRatePct); setAcv(savedAcv + 5000); },
     },
-  ], [compPlan, assumptions, currentWeeklyMeetings, savedWinRatePct]);
+  ], [compPlan, assumptions, currentWeeklyMeetings, savedWinRatePct, savedAcv]);
 
   const handleApplyPreset = useCallback((index: number, apply: () => void) => {
     apply();
     setAppliedIndex(index);
     setTimeout(() => setAppliedIndex(null), 300);
   }, []);
-
-  const isModified = meetings !== (currentWeeklyMeetings + 1) ||
-    winRatePct !== Math.round(assumptions.winRate * 100) ||
-    acv !== assumptions.acv;
 
   return (
     <div className="glass-card p-5 md:p-6 glow-teal" style={{ background: "hsl(222 20% 13%)" }}>
@@ -188,22 +197,47 @@ export default function ScenarioQuickView({ compPlan, assumptions, executionPlan
 
       {/* Live Output */}
       <div className="rounded-lg bg-secondary/40 p-4 mb-5">
-        <p className="text-xs text-muted-foreground mb-2">With these changes:</p>
-        <div className="flex items-baseline gap-3 mb-3">
-          <span className="text-2xl font-bold font-mono text-primary">
-            <AnimatedDollar value={projected} />
-          </span>
-          <span className={`text-sm font-mono flex items-center gap-1 ${delta >= 0 ? "text-primary" : "text-destructive"}`}>
-            <TrendingUp className="w-3 h-3" />
-            {delta >= 0 ? "+" : ""}{formatDollar(delta)} {delta >= 0 ? "↑" : "↓"}
-          </span>
-        </div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-          <span className="text-muted-foreground">Required Attainment</span>
-          <span className="font-mono text-foreground text-right">{Math.round(interactiveAttainment * 100)}%</span>
-          <span className="text-muted-foreground">Meetings / Week</span>
-          <span className="font-mono text-foreground text-right">{meetings}</span>
-        </div>
+        {isAtDefault ? (
+          <>
+            <p className="text-xs text-muted-foreground mb-2">With your current plan:</p>
+            <div className="flex items-baseline gap-3 mb-3">
+              <span className="text-2xl font-bold font-mono text-primary">
+                <AnimatedDollar value={baseline} />
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Your projected income at plan. Adjust the levers above to explore your upside.
+            </p>
+          </>
+        ) : (
+          <>
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs text-muted-foreground">With these changes:</p>
+              <button
+                onClick={resetToDefaults}
+                className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <RotateCcw className="w-3 h-3" />
+                Reset to plan
+              </button>
+            </div>
+            <div className="flex items-baseline gap-3 mb-3">
+              <span className="text-2xl font-bold font-mono text-primary">
+                <AnimatedDollar value={projected} />
+              </span>
+              <span className={`text-sm font-mono flex items-center gap-1 ${delta >= 0 ? "text-primary" : "text-destructive"}`}>
+                <TrendingUp className="w-3 h-3" />
+                {delta >= 0 ? "+" : ""}{formatDollar(delta)} {delta >= 0 ? "↑" : "↓"}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+              <span className="text-muted-foreground">Required Attainment</span>
+              <span className="font-mono text-foreground text-right">{Math.round(interactiveAttainment * 100)}%</span>
+              <span className="text-muted-foreground">Meetings / Week</span>
+              <span className="font-mono text-foreground text-right">{meetings}</span>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Static Preset Scenarios */}

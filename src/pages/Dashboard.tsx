@@ -5,6 +5,7 @@ import AppLayout from "@/components/layout/AppLayout";
 import ExecutionPlanCard from "@/components/dashboard/ExecutionPlanCard";
 import ScenarioQuickView from "@/components/dashboard/ScenarioQuickView";
 import WeeklyInputModal from "@/components/dashboard/WeeklyInputModal";
+import EditPlanModal from "@/components/dashboard/EditPlanModal";
 import AssumptionCoach from "@/components/onboarding/AssumptionCoach";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -14,19 +15,32 @@ import {
   saveProfile,
   reverseEngineerPlan,
   formatDollar,
+  isProfileCorrupted,
+  clearLocalProfile,
 } from "@/lib/income-plan";
 import {
   loadProfileFromSupabase,
   loadWeeklyFromSupabase,
   saveWeeklyToSupabase,
   createSharedPlan,
+  resetProfileInSupabase,
 } from "@/lib/supabase-data";
 import { exportPlanCSV } from "@/lib/csv-export";
 import { EarnPlanProfile, WeeklyPerformance } from "@/types/calculator";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Share2, Copy, Check, Download, Plug, LogIn, SlidersHorizontal, Search } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Share2, Copy, Check, Download, Plug, LogIn, SlidersHorizontal, Search, Pencil, RotateCcw } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { DashboardHeaderSkeleton, ExecutionCardSkeleton } from "@/components/ui/skeleton-cards";
 
@@ -40,6 +54,8 @@ export default function Dashboard() {
   const [copied, setCopied] = useState(false);
   const [showAdjust, setShowAdjust] = useState(false);
   const [showCoachModal, setShowCoachModal] = useState(false);
+  const [showEditPlan, setShowEditPlan] = useState(false);
+  const [showResetDialog, setShowResetDialog] = useState(false);
 
   // Adjustable overrides
   const [adjAcv, setAdjAcv] = useState<number | null>(null);
@@ -65,6 +81,20 @@ export default function Dashboard() {
       w = loadWeeklyData();
     }
 
+    // Corruption detection — loadProfile and loadProfileFromSupabase already
+    // return null for corrupted data, but double-check here for edge cases
+    if (p && isProfileCorrupted(p)) {
+      clearLocalProfile();
+      if (user) await resetProfileInSupabase(user.id);
+      p = null;
+      toast({
+        title: "Let's set up your plan fresh",
+        description: "We detected an issue with your saved plan. It only takes 2 minutes.",
+      });
+      navigate("/get-started");
+      return;
+    }
+
     if (p) {
       setProfile(p);
       setAdjAcv(p.assumptions.acv);
@@ -77,6 +107,21 @@ export default function Dashboard() {
     if (!p) {
       navigate("/get-started");
     }
+  };
+
+  const handleResetPlan = async () => {
+    clearLocalProfile();
+    if (user) await resetProfileInSupabase(user.id);
+    setShowResetDialog(false);
+    toast({ title: "Plan reset", description: "Let's set up your plan again." });
+    navigate("/get-started");
+  };
+
+  const handleEditPlanSave = (updated: EarnPlanProfile) => {
+    setProfile(updated);
+    setAdjAcv(updated.assumptions.acv);
+    setAdjWinRate(updated.assumptions.winRate);
+    setAdjMeetingRate(updated.assumptions.meetingToOppRate);
   };
 
   const activeProfile = useMemo(() => {
@@ -238,6 +283,15 @@ export default function Dashboard() {
               <SlidersHorizontal className="w-3.5 h-3.5" />
               Adjust Plan
             </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5 text-destructive hover:text-destructive"
+              onClick={() => setShowResetDialog(true)}
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reset
+            </Button>
             {shareUrl && (
               <div className="flex items-center gap-2 flex-1 min-w-0">
                 <code className="text-xs text-muted-foreground truncate flex-1 bg-secondary/50 px-2 py-1 rounded">
@@ -350,7 +404,7 @@ export default function Dashboard() {
           <ExecutionPlanCard plan={savedExecutionPlan!} assumptions={profile!.assumptions} />
         </motion.div>
 
-        {/* Log This Week + Re-check */}
+        {/* Log This Week + Re-check + Edit Plan */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
@@ -364,6 +418,13 @@ export default function Dashboard() {
           >
             <Search className="w-3.5 h-3.5" />
             Re-check my assumptions
+          </button>
+          <button
+            onClick={() => setShowEditPlan(true)}
+            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <Pencil className="w-3.5 h-3.5" />
+            Edit my plan
           </button>
         </motion.div>
       </div>
@@ -403,6 +464,35 @@ export default function Dashboard() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Edit Plan Modal */}
+      {profile && (
+        <EditPlanModal
+          open={showEditPlan}
+          onOpenChange={setShowEditPlan}
+          profile={profile}
+          userId={user?.id}
+          onSave={handleEditPlanSave}
+        />
+      )}
+
+      {/* Reset Plan Confirmation */}
+      <AlertDialog open={showResetDialog} onOpenChange={setShowResetDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reset your plan?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will clear your current income goal and execution plan. You'll be walked through setup again.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleResetPlan} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Reset & Start Over
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AppLayout>
   );
 }
