@@ -26,7 +26,7 @@ const paths = [
     id: "quick" as Path,
     icon: Target,
     title: "Quick Setup",
-    desc: "Just OTE & quota. We'll figure out the rest.",
+    desc: "Just OTE & quota.",
     badge: "RECOMMENDED",
     badgeClass: "bg-primary/20 text-primary",
   },
@@ -34,14 +34,14 @@ const paths = [
     id: "rates" as Path,
     icon: BarChart3,
     title: "I Know My Rates",
-    desc: "I know my tier rates and breakpoints.",
+    desc: "Enter your tiers.",
     badge: null,
     badgeClass: "",
   },
   {
     id: "custom" as Path,
     icon: Settings,
-    title: "My Plan Is Custom",
+    title: "Custom",
     desc: "",
     badge: "PRO",
     badgeClass: "bg-muted text-muted-foreground",
@@ -70,7 +70,6 @@ export default function StepCompPlan({ plan, onChange }: Props) {
 
   const updateQuick = <K extends keyof CommissionPlan>(key: K, value: CommissionPlan[K]) => {
     const updated = { ...plan, [key]: value };
-    // Always auto-derive in quick mode
     if (key === "baseSalary" || key === "ote" || key === "annualQuota") {
       const r = deriveCommissionRates(updated.baseSalary, updated.ote, updated.annualQuota);
       updated.simpleRate = r.simpleRate;
@@ -81,7 +80,6 @@ export default function StepCompPlan({ plan, onChange }: Props) {
 
   const updateRates = <K extends keyof CommissionPlan>(key: K, value: CommissionPlan[K]) => {
     const updated = { ...plan, [key]: value };
-    // Only auto-derive when base fields change, not when rates are manually edited
     if (key === "baseSalary" || key === "ote" || key === "annualQuota") {
       const r = deriveCommissionRates(updated.baseSalary, updated.ote, updated.annualQuota);
       updated.simpleRate = r.simpleRate;
@@ -96,30 +94,30 @@ export default function StepCompPlan({ plan, onChange }: Props) {
     const variable = plan.ote - plan.baseSalary;
 
     return (
-      <div className="bg-secondary/30 rounded-lg p-4 space-y-2 border border-border/50">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Your Estimated Comp Structure
+      <div className="bg-secondary/30 rounded-lg p-3 space-y-1.5 border border-border/50">
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Estimated Comp Structure
         </p>
-        <div className="font-mono text-sm space-y-1">
+        <div className="font-mono text-xs space-y-0.5">
           <div className="flex justify-between">
             <span className="text-muted-foreground">Variable at target:</span>
             <span className="text-foreground font-semibold">{fmt$(Math.max(0, variable))}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Base commission rate:</span>
+            <span className="text-muted-foreground">Base rate:</span>
             <span className="text-foreground font-semibold">{fmtPct(baseRate)}</span>
           </div>
           {plan.model === "tiered" && (
             <>
-              <div className="border-t border-border/50 my-2" />
-              <p className="text-xs text-muted-foreground">
-                {useDerived ? "Accelerator tiers (auto-generated):" : "Accelerator tiers:"}
+              <div className="border-t border-border/50 my-1.5" />
+              <p className="text-[10px] text-muted-foreground">
+                {useDerived ? "Tiers (auto):" : "Tiers:"}
               </p>
               {tiers.map((t, i) => (
-                <div key={i} className="flex justify-between text-xs">
+                <div key={i} className="flex justify-between text-[11px]">
                   <span className="text-muted-foreground">
                     {Math.round(t.minAttainment * 100)}–
-                    {t.maxAttainment === Infinity ? "∞" : `${Math.round(t.maxAttainment * 100)}%`} quota
+                    {t.maxAttainment === Infinity ? "∞" : `${Math.round(t.maxAttainment * 100)}%`}
                   </span>
                   <span className="text-foreground">
                     {fmtPct(t.rate)}
@@ -135,8 +133,8 @@ export default function StepCompPlan({ plan, onChange }: Props) {
           )}
         </div>
         {useDerived && (
-          <p className="text-[11px] text-muted-foreground italic mt-2">
-            ⓘ These are estimated from your OTE and quota. You can refine them with "I Know My Rates".
+          <p className="text-[10px] text-muted-foreground italic">
+            ⓘ Estimated from OTE & quota. Refine with "I Know My Rates".
           </p>
         )}
       </div>
@@ -144,81 +142,83 @@ export default function StepCompPlan({ plan, onChange }: Props) {
   };
 
   const BaseFields = ({ update }: { update: typeof updateQuick }) => (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1.5">
-          <Label>Base Salary</Label>
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-2">
+        <div className="space-y-1">
+          <Label className="text-xs">Base Salary</Label>
           <Input
             type="number"
             value={plan.baseSalary}
             onChange={(e) => update("baseSalary", Number(e.target.value))}
             onBlur={(e) => validate("baseSalary", Number(e.target.value))}
             step={5000}
+            className="h-9"
           />
-          {errors.baseSalary && <p className="text-xs text-destructive">{errors.baseSalary}</p>}
+          {errors.baseSalary && <p className="text-[10px] text-destructive">{errors.baseSalary}</p>}
         </div>
-        <div className="space-y-1.5">
-          <Label>OTE</Label>
+        <div className="space-y-1">
+          <Label className="text-xs">OTE</Label>
           <Input
             type="number"
             value={plan.ote}
             onChange={(e) => update("ote", Number(e.target.value))}
             onBlur={(e) => validate("ote", Number(e.target.value))}
             step={5000}
+            className="h-9"
           />
-          {errors.ote && <p className="text-xs text-destructive">{errors.ote}</p>}
-          <p className="text-[11px] text-muted-foreground">ⓘ Your total expected pay at 100% quota</p>
+          {errors.ote && <p className="text-[10px] text-destructive">{errors.ote}</p>}
         </div>
       </div>
-      <div className="space-y-1.5">
-        <Label>Annual Quota</Label>
+      <div className="space-y-1">
+        <Label className="text-xs">Annual Quota</Label>
         <Input
           type="number"
           value={plan.annualQuota}
           onChange={(e) => update("annualQuota", Number(e.target.value))}
           onBlur={(e) => validate("annualQuota", Number(e.target.value))}
           step={50000}
+          className="h-9"
         />
-        {errors.annualQuota && <p className="text-xs text-destructive">{errors.annualQuota}</p>}
+        {errors.annualQuota && <p className="text-[10px] text-destructive">{errors.annualQuota}</p>}
       </div>
     </div>
   );
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="text-center space-y-2">
-        <div className="w-14 h-14 rounded-2xl bg-primary/20 flex items-center justify-center mx-auto mb-4">
-          <DollarSign className="w-7 h-7 text-primary" />
+    <div className="space-y-4">
+      {/* Compact header */}
+      <div className="text-center space-y-1">
+        <div className="w-10 h-10 md:w-14 md:h-14 rounded-xl bg-primary/20 flex items-center justify-center mx-auto mb-2">
+          <DollarSign className="w-5 h-5 md:w-7 md:h-7 text-primary" />
         </div>
-        <h2 className="text-2xl md:text-3xl font-bold text-foreground">
-          Let's map your comp plan
+        <h2 className="text-xl md:text-3xl font-bold text-foreground">
+          Map your comp plan
         </h2>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-muted-foreground text-xs md:text-sm">
           How well do you know your commission structure?
         </p>
       </div>
 
-      {/* Path Selector */}
-      <div className="grid grid-cols-3 gap-2 max-w-md mx-auto">
+      {/* Path Selector — horizontal pills on mobile, cards on desktop */}
+      <div className="grid grid-cols-3 gap-1.5 md:gap-2 mx-auto max-w-md">
         {paths.map((p) => (
           <button
             key={p.id}
             onClick={() => setSelectedPath(p.id)}
             className={cn(
-              "relative rounded-xl border-2 p-3 text-left transition-all duration-200 cursor-pointer",
+              "relative rounded-xl border-2 p-2 md:p-3 text-left transition-all duration-200 cursor-pointer",
               selectedPath === p.id
                 ? "border-primary bg-primary/5"
                 : "border-border/50 hover:border-border"
             )}
           >
-            <p.icon className="w-5 h-5 text-primary mb-1.5" />
-            <p className="text-xs font-semibold text-foreground leading-tight">{p.title}</p>
-            <p className="text-[10px] text-muted-foreground leading-snug mt-0.5">{p.desc}</p>
+            <p.icon className="w-4 h-4 md:w-5 md:h-5 text-primary mb-1" />
+            <p className="text-[11px] md:text-xs font-semibold text-foreground leading-tight">{p.title}</p>
+            <p className="text-[9px] md:text-[10px] text-muted-foreground leading-snug mt-0.5 hidden md:block">{p.desc}</p>
             {p.badge && (
               <span
                 className={cn(
-                  "absolute top-1.5 right-1.5 text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full",
+                  "absolute top-1 right-1 text-[7px] md:text-[8px] font-bold uppercase tracking-wider px-1 py-0.5 rounded-full",
                   p.badgeClass
                 )}
               >
@@ -229,21 +229,21 @@ export default function StepCompPlan({ plan, onChange }: Props) {
         ))}
       </div>
 
-      {/* Path Content */}
+      {/* Path Content — tight spacing on mobile */}
       <div className="max-w-md mx-auto">
         {selectedPath === "quick" && (
-          <div className="space-y-5 animate-in fade-in duration-300">
+          <div className="space-y-3 md:space-y-5 animate-in fade-in duration-300">
             <BaseFields update={updateQuick} />
 
-            <div className="space-y-2">
-              <Label>Commission Model</Label>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Commission Model</Label>
               <Tabs
                 value={plan.model}
                 onValueChange={(v) => updateQuick("model", v as "simple" | "tiered")}
               >
-                <TabsList className="w-full">
-                  <TabsTrigger value="simple" className="flex-1">Simple %</TabsTrigger>
-                  <TabsTrigger value="tiered" className="flex-1">Tiered Accelerators</TabsTrigger>
+                <TabsList className="w-full h-8">
+                  <TabsTrigger value="simple" className="flex-1 text-xs h-7">Simple %</TabsTrigger>
+                  <TabsTrigger value="tiered" className="flex-1 text-xs h-7">Tiered</TabsTrigger>
                 </TabsList>
               </Tabs>
             </div>
@@ -253,25 +253,25 @@ export default function StepCompPlan({ plan, onChange }: Props) {
         )}
 
         {selectedPath === "rates" && (
-          <div className="space-y-5 animate-in fade-in duration-300">
+          <div className="space-y-3 md:space-y-5 animate-in fade-in duration-300">
             <BaseFields update={updateRates} />
 
-            <div className="space-y-2">
-              <Label>Commission Model</Label>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Commission Model</Label>
               <Tabs
                 value={plan.model}
                 onValueChange={(v) => updateRates("model", v as "simple" | "tiered")}
               >
-                <TabsList className="w-full">
-                  <TabsTrigger value="simple" className="flex-1">Simple %</TabsTrigger>
-                  <TabsTrigger value="tiered" className="flex-1">Tiered Accelerators</TabsTrigger>
+                <TabsList className="w-full h-8">
+                  <TabsTrigger value="simple" className="flex-1 text-xs h-7">Simple %</TabsTrigger>
+                  <TabsTrigger value="tiered" className="flex-1 text-xs h-7">Tiered</TabsTrigger>
                 </TabsList>
               </Tabs>
             </div>
 
             {plan.model === "simple" ? (
-              <div className="space-y-1.5">
-                <Label>Commission Rate (%)</Label>
+              <div className="space-y-1">
+                <Label className="text-xs">Commission Rate (%)</Label>
                 <Input
                   type="number"
                   value={Math.round(plan.simpleRate * 100)}
@@ -282,9 +282,10 @@ export default function StepCompPlan({ plan, onChange }: Props) {
                   onBlur={(e) => validate("simpleRate", Number(e.target.value))}
                   step={1}
                   min={0}
+                  className="h-9"
                 />
-                {errors.simpleRate && <p className="text-xs text-destructive">{errors.simpleRate}</p>}
-                <p className="text-[11px] text-muted-foreground">
+                {errors.simpleRate && <p className="text-[10px] text-destructive">{errors.simpleRate}</p>}
+                <p className="text-[10px] text-muted-foreground">
                   ⓘ Applied to all revenue regardless of attainment
                 </p>
               </div>
@@ -303,22 +304,23 @@ export default function StepCompPlan({ plan, onChange }: Props) {
         )}
 
         {selectedPath === "custom" && (
-          <div className="space-y-5 animate-in fade-in duration-300">
-            <div className="rounded-xl border border-border/50 bg-secondary/20 p-6 text-center space-y-4">
-              <Settings className="w-10 h-10 text-muted-foreground mx-auto" />
-              <h3 className="text-lg font-semibold text-foreground">Advanced Comp Structures</h3>
-              <p className="text-sm text-muted-foreground">Coming soon in EarnPlan Pro:</p>
-              <ul className="text-sm text-muted-foreground space-y-1.5 text-left max-w-xs mx-auto">
+          <div className="animate-in fade-in duration-300">
+            <div className="rounded-xl border border-border/50 bg-secondary/20 p-4 md:p-6 text-center space-y-3">
+              <Settings className="w-8 h-8 text-muted-foreground mx-auto" />
+              <h3 className="text-base font-semibold text-foreground">Advanced Comp Structures</h3>
+              <p className="text-xs text-muted-foreground">Coming soon in EarnPlan Pro:</p>
+              <ul className="text-xs text-muted-foreground space-y-1 text-left max-w-xs mx-auto">
                 <li>• Multi-product commission rates</li>
                 <li>• Quota relief / ramp schedules</li>
                 <li>• Draw against commission</li>
                 <li>• SPIFs and bonus layers</li>
                 <li>• Territory splits</li>
               </ul>
-              <div className="flex flex-col sm:flex-row gap-2 justify-center pt-2">
+              <div className="flex flex-col sm:flex-row gap-2 justify-center pt-1">
                 <Button
                   variant="outline"
                   size="sm"
+                  className="text-xs h-8"
                   onClick={() => {
                     toast({ title: "You're on the list!", description: "We'll notify you when Pro launches." });
                   }}
@@ -329,7 +331,7 @@ export default function StepCompPlan({ plan, onChange }: Props) {
                   variant="ghost"
                   size="sm"
                   onClick={() => setSelectedPath("quick")}
-                  className="text-primary"
+                  className="text-primary text-xs h-8"
                 >
                   Use Quick Setup instead →
                 </Button>
