@@ -169,7 +169,7 @@ export default function ScenarioQuickView({ compPlan, assumptions, executionPlan
         <Stepper
           label="Meetings / Week"
           value={meetings}
-          displayValue={meetings.toString()}
+          displayValue={Number.isInteger(meetings) ? meetings.toString() : meetings.toFixed(1)}
           onDecrement={() => setMeetings((m) => Math.max(1, m - 1))}
           onIncrement={() => setMeetings((m) => Math.min(30, m + 1))}
           min={1}
