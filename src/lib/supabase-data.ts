@@ -6,6 +6,7 @@ import type {
   WeeklyPerformance,
   ExecutionPlan,
 } from "@/types/calculator";
+import { isProfileCorrupted } from "./income-plan";
 
 // ── Save profile data to Supabase ──
 

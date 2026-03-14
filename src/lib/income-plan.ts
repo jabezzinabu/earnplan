@@ -154,6 +154,23 @@ function sanitizeRates(assumptions: SalesAssumptions): SalesAssumptions {
   };
 }
 
+export function isProfileCorrupted(profile: EarnPlanProfile): boolean {
+  const { compPlan, assumptions } = profile;
+  // ACV below $1,000 is almost certainly a corrupted stepper value
+  if (assumptions.acv < 1000) return true;
+  // Win rate above 0.95 or below 0.01 is corrupted
+  if (assumptions.winRate > 0.95 || assumptions.winRate < 0.01) return true;
+  // OTE must be greater than base salary
+  if (compPlan.ote <= compPlan.baseSalary) return true;
+  // Quota must be greater than OTE (sanity check)
+  if (compPlan.annualQuota < compPlan.ote) return true;
+  return false;
+}
+
+export function clearLocalProfile(): void {
+  localStorage.removeItem(PROFILE_KEY);
+}
+
 export function loadProfile(): EarnPlanProfile | null {
   try {
     const raw = localStorage.getItem(PROFILE_KEY);
@@ -169,6 +186,11 @@ export function loadProfile(): EarnPlanProfile | null {
     // Sanitize rates that may have been stored as percentages
     if (profile.assumptions) {
       profile.assumptions = sanitizeRates(profile.assumptions);
+    }
+    // Check for corrupted data
+    if (isProfileCorrupted(profile)) {
+      localStorage.removeItem(PROFILE_KEY);
+      return null;
     }
     return profile;
   } catch {
