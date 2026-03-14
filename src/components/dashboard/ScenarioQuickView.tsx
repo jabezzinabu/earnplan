@@ -1,7 +1,7 @@
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { CommissionPlan, SalesAssumptions, ExecutionPlan } from "@/types/calculator";
 import { projectIncome, scenarioDelta, formatDollar, solveForAttainment } from "@/lib/income-plan";
-import { Sparkles, TrendingUp, Minus, Plus } from "lucide-react";
+import { Sparkles, TrendingUp, Minus, Plus, ArrowUpRight } from "lucide-react";
 import { motion, useSpring, useTransform } from "framer-motion";
 
 interface Props {
@@ -73,13 +73,14 @@ function AnimatedDollar({ value }: { value: number }) {
 export default function ScenarioQuickView({ compPlan, assumptions, executionPlan, targetEarnings }: Props) {
   const currentWeeklyMeetings = Math.ceil(executionPlan.weeklyMeetings);
 
-  const [meetings, setMeetings] = useState(currentWeeklyMeetings);
+  const [meetings, setMeetings] = useState(currentWeeklyMeetings + 1);
   const [winRatePct, setWinRatePct] = useState(Math.round(assumptions.winRate * 100));
   const [acv, setAcv] = useState(assumptions.acv);
+  const [appliedIndex, setAppliedIndex] = useState<number | null>(null);
 
   // Sync defaults when profile changes
   useEffect(() => {
-    setMeetings(Math.ceil(executionPlan.weeklyMeetings));
+    setMeetings(Math.ceil(executionPlan.weeklyMeetings) + 1);
     setWinRatePct(Math.round(assumptions.winRate * 100));
     setAcv(assumptions.acv);
   }, [executionPlan.weeklyMeetings, assumptions.winRate, assumptions.acv]);
@@ -130,7 +131,13 @@ export default function ScenarioQuickView({ compPlan, assumptions, executionPlan
     },
   ], [compPlan, assumptions, currentWeeklyMeetings, savedWinRatePct]);
 
-  const isModified = meetings !== currentWeeklyMeetings ||
+  const handleApplyPreset = useCallback((index: number, apply: () => void) => {
+    apply();
+    setAppliedIndex(index);
+    setTimeout(() => setAppliedIndex(null), 300);
+  }, []);
+
+  const isModified = meetings !== (currentWeeklyMeetings + 1) ||
     winRatePct !== Math.round(assumptions.winRate * 100) ||
     acv !== assumptions.acv;
 
@@ -201,24 +208,32 @@ export default function ScenarioQuickView({ compPlan, assumptions, executionPlan
 
       {/* Static Preset Scenarios */}
       <div>
-        <p className="text-xs text-muted-foreground mb-2 uppercase tracking-wider">Quick scenarios</p>
-        <div className="space-y-0">
-          {presets.map((s) => {
+        <p className="text-xs text-muted-foreground mb-3 uppercase tracking-wider">
+          Quick wins <span className="normal-case text-muted-foreground/60">— tap to apply</span>
+        </p>
+        <div className="space-y-2">
+          {presets.map((s, i) => {
             const d = s.value - baseline;
+            const isApplied = appliedIndex === i;
             return (
               <div
                 key={s.label}
-                onClick={s.apply}
-                className="flex items-center justify-between py-1.5 px-2 -mx-2 border-b border-border/10 last:border-0 cursor-pointer rounded hover:bg-secondary/30 transition-colors"
+                onClick={() => handleApplyPreset(i, s.apply)}
+                className={`flex items-center justify-between py-3 px-4 rounded-lg border cursor-pointer transition-all duration-150 active:scale-[0.98] ${
+                  isApplied
+                    ? "bg-primary/15 border-primary/40"
+                    : "bg-[hsl(0_0%_100%/0.05)] border-[hsl(0_0%_100%/0.10)] hover:bg-[hsl(0_0%_100%/0.08)] hover:border-primary/30"
+                }`}
               >
-                <span className="text-xs text-muted-foreground">{s.label}</span>
-                <div className="flex items-center gap-2">
-                  <span className={`text-xs font-mono ${d >= 0 ? "text-primary" : "text-destructive"}`}>
+                <span className="text-sm text-foreground/90">{s.label}</span>
+                <div className="flex items-center gap-2.5">
+                  <span className={`text-xs font-mono font-semibold ${d >= 0 ? "text-primary" : "text-destructive"}`}>
                     {d >= 0 ? "+" : ""}{formatDollar(d)}
                   </span>
                   <span className="text-xs text-muted-foreground font-mono">
                     → {formatDollar(s.value)}
                   </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-primary/70" />
                 </div>
               </div>
             );
