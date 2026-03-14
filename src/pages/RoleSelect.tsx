@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Users, UserCheck } from "lucide-react";
+import { loadProfileFromSupabase } from "@/lib/supabase-data";
 
 export default function RoleSelect() {
   const { user, setRole } = useAuth();
@@ -10,7 +11,14 @@ export default function RoleSelect() {
 
   const handleSelect = async (role: "rep" | "manager") => {
     await setRole(role);
-    navigate(role === "manager" ? "/manager" : "/get-started");
+    if (role === "manager") {
+      navigate("/manager");
+    } else if (user) {
+      const profile = await loadProfileFromSupabase(user.id);
+      navigate(profile ? "/dashboard" : "/get-started");
+    } else {
+      navigate("/get-started");
+    }
   };
 
   if (!user) {
