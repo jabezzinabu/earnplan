@@ -1,0 +1,22 @@
+{
+  "name": "EarnPlan — Sales Income Planner",
+  "short_name": "EarnPlan",
+  "description": "Turn your income goal into a daily sales execution plan. See exactly how many meetings, opportunities, and deals you need.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#0d1117",
+  "background_color": "#0d1117",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/logo.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -70,9 +70,7 @@ export default function NavBar() {
           className="flex items-center gap-2.5 cursor-pointer"
           onClick={() => navigate(userRole === "manager" ? "/manager" : "/dashboard")}
         >
-          <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
-            <TrendingUp className="w-4 h-4 text-primary" />
-          </div>
+          <img src="/logo.svg" alt="EarnPlan logo" className="w-8 h-8 rounded-lg" />
           <div className="hidden sm:block">
             <h1 className="text-sm font-bold tracking-tight text-foreground leading-none">
               EarnPlan
