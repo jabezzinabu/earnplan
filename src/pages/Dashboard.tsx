@@ -334,10 +334,10 @@ export default function Dashboard() {
           transition={{ delay: 0.1 }}
         >
           <ScenarioQuickView
-            compPlan={activeProfile.compPlan}
-            assumptions={activeProfile.assumptions}
-            executionPlan={executionPlan}
-            targetEarnings={targetEarnings}
+            compPlan={profile!.compPlan}
+            assumptions={profile!.assumptions}
+            executionPlan={savedExecutionPlan!}
+            targetEarnings={profile!.incomeGoal}
           />
         </motion.div>
 
