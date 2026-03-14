@@ -1,112 +1,61 @@
 
-## Commission Calculator -- New Page
 
-Add a dedicated **Commission** page (`/commission`) that lets Rev Ops users model compensation plans and project earnings at different attainment levels. It reuses the existing calculator inputs/scenarios and adds commission-specific configuration.
+# Profile Data Fix + Edit Plan Feature
 
----
+## Overview
 
-### What the User Sees
+Three changes: (1) corruption detection + reset, (2) Edit Plan modal, (3) revert stepper default to saved value with contextual labeling.
 
-**Commission Page Layout:**
-- **Left panel: Comp Plan Builder** -- configure the commission structure
-- **Right panel: Earnings Projections** -- see projected earnings at multiple attainment levels with charts
+## Change 1: Corruption Detection + Reset
 
-**Comp Plan Builder inputs:**
-- Base Salary (annual, USD)
-- OTE (On-Target Earnings) -- auto-calculates variable component = OTE - Base
-- Commission Model toggle: **Simple %** or **Tiered Accelerators**
-- **Simple % mode:** Single commission rate (e.g., 10% of closed revenue)
-- **Tiered mode:** Editable tier table:
-  | Attainment Range | Commission Rate |
-  |-----------------|-----------------|
-  | 0% - 100%       | 8%              |
-  | 100% - 125%     | 12%             |
-  | 125%+           | 16%             |
-  - "Add Tier" button to add more rows
-- Quota and ACV pulled from the calculator (or overridable here)
-- Attainment slider from 50% to 200% to scrub projections in real-time
+### `src/lib/income-plan.ts`
+- Add `isProfileCorrupted(profile)` function checking: ACV < 1000, winRate outside 0.01–0.95, OTE <= baseSalary, annualQuota < OTE
+- In `loadProfile()`: after parsing and sanitizing, if corrupted → clear localStorage (`localStorage.removeItem(PROFILE_KEY)`) and return `null`
 
-**Earnings Projection panel:**
-- **Summary cards:** Total Comp (base + variable), Variable Earnings, Effective Rate, W2 Earnings
-- **Attainment comparison table:** Show projected earnings side-by-side at 75%, 100%, 125%, 150%, 175% attainment
-- **Earnings curve chart:** A line/area chart (using Recharts, already installed) showing total comp vs. attainment %, with the accelerator "kink points" visible for tiered plans
-- **Model comparison mode:** Toggle to overlay Simple vs. Tiered on the same chart to compare plans
-- Formulas shown as helper text (same pattern as calculator outputs)
+### `src/lib/supabase-data.ts`
+- In `loadProfileFromSupabase()`: after building profile, if corrupted → delete rows from `income_goals`, `comp_plans`, `sales_assumptions` for that user_id, return `null`
+- Add `resetProfileInSupabase(userId)` function that deletes from all three tables
+- Add `clearLocalProfile()` that removes the localStorage key
 
-**Nav update:** Add "Commission" as 4th nav item with a DollarSign icon.
+### `src/pages/Dashboard.tsx`
+- Import corruption check; in `loadData()`, after loading profile, if corrupted → toast with friendly message, navigate to `/get-started`
+- Add "Reset My Plan" option: confirmation dialog (AlertDialog) that clears localStorage + Supabase, navigates to `/get-started`
+- Wire it to the existing header area or a menu button
 
----
+## Change 2: Edit Plan Modal
 
-### Technical Details
+### `src/components/dashboard/EditPlanModal.tsx` (NEW)
+- Sheet component (bottom on mobile via `side="bottom"`, right on desktop)
+- Fields: Income Goal, Base Salary, OTE, Annual Quota, ACV, Win Rate (%), Meeting→Opp Rate (%), Pipeline Coverage (dropdown 2x–5x)
+- Pre-filled from current profile props
+- Inline validation on blur (same rules as corruption check + OTE > base, rates 1–95%)
+- On "Save & Recalculate": validate → build updated `EarnPlanProfile` → call `reverseEngineerPlan()` → `saveProfile()` + `saveProfileToSupabase()` → call `onSave(updatedProfile)` → close + toast
 
-**New types** (`src/types/calculator.ts`):
+### `src/pages/Dashboard.tsx`
+- Import EditPlanModal, add state `showEditPlan`
+- Below ExecutionPlanCard, add two text links: "🔍 Re-check my assumptions" (existing) + "✏️ Edit my plan" (opens modal)
+- `onSave` callback: update `profile` state, reset adj sliders
 
-```
-interface CommissionTier {
-  minAttainment: number;  // e.g., 0
-  maxAttainment: number;  // e.g., 1.0 (or Infinity for uncapped)
-  rate: number;           // e.g., 0.08
-}
+## Change 3: Stepper Default + Contextual Labels
 
-interface CommissionPlan {
-  baseSalary: number;
-  ote: number;
-  model: "simple" | "tiered";
-  simpleRate: number;
-  tiers: CommissionTier[];
-  annualQuota: number;
-  acv: number;
-}
+### `src/components/dashboard/ScenarioQuickView.tsx`
+- Revert stepper defaults: `useState(currentWeeklyMeetings)` (remove the `+ 1`)
+- Same in useEffect
+- Add `isAtDefault` computed boolean: all three steppers match saved values
+- Live Output section: if `isAtDefault` → show "With your current plan:" + baseline + hint text; else → show "With these changes:" + projected + delta (current behavior)
+- Add "↺ Reset to plan" text link (visible only when `!isAtDefault`) that snaps all steppers back
+- Update `isModified` to compare against saved values (not +1)
 
-interface CommissionProjection {
-  attainment: number;
-  revenue: number;
-  variableComp: number;
-  totalComp: number;
-  effectiveRate: number;
-}
-```
+## Files Modified
 
-**New files to create:**
-- `src/lib/commission.ts` -- Pure calculation functions:
-  - `calculateCommission(plan, attainment)` returns `CommissionProjection`
-  - `projectEarningsCurve(plan, steps)` returns array of projections from 0-200%
-  - `comparePlans(planA, planB, steps)` returns side-by-side projections
-- `src/components/commission/CompPlanBuilder.tsx` -- Left panel: inputs for base, OTE, model selection, tier editor
-- `src/components/commission/EarningsProjection.tsx` -- Right panel: summary cards, comparison table, Recharts earnings curve
-- `src/components/commission/TierEditor.tsx` -- Editable table for tier ranges and rates
-- `src/components/commission/EarningsCurveChart.tsx` -- Recharts AreaChart showing comp vs. attainment
-- `src/pages/Commission.tsx` -- Page wrapper using AppLayout, same grid pattern as Index
+| File | Change |
+|------|--------|
+| `src/lib/income-plan.ts` | Add `isProfileCorrupted()`, use in `loadProfile()` |
+| `src/lib/supabase-data.ts` | Corruption check in load, add `resetProfileInSupabase()`, `clearLocalProfile()` |
+| `src/pages/Dashboard.tsx` | Reset plan dialog, edit plan link, corruption redirect |
+| `src/components/dashboard/ScenarioQuickView.tsx` | Revert stepper default, isAtDefault display, reset link |
+| `src/components/dashboard/EditPlanModal.tsx` | NEW — edit plan sheet/modal |
 
-**Files to modify:**
-- `src/types/calculator.ts` -- Add commission types
-- `src/components/layout/NavBar.tsx` -- Add Commission nav link
-- `src/App.tsx` -- Add `/commission` route
+## Not Changed
+- Calculation logic, commission functions, onboarding steps, ExecutionPlanCard
 
-**Commission math (simple mode):**
-```
-variableComp = annualQuota * attainment * simpleRate
-totalComp = baseSalary + variableComp
-```
-
-**Commission math (tiered mode):**
-```
-For each tier:
-  revenueInTier = quota * (min(attainment, tier.max) - tier.min)
-  tierComp = revenueInTier * tier.rate
-variableComp = sum of all tierComps
-totalComp = baseSalary + variableComp
-```
-
-**Data persistence:** Commission plans saved to localStorage alongside scenarios (same pattern as existing scenario storage). A plan can optionally be linked to a scenario by ID.
-
-**Chart:** Uses Recharts `AreaChart` with attainment % on x-axis and total comp on y-axis. In comparison mode, two `Area` layers are rendered (one per model) with different colors.
-
----
-
-### Default Values
-- Base Salary: $75,000
-- OTE: $150,000
-- Simple Rate: 10%
-- Default Tiers: 0-100% at 8%, 100-125% at 12%, 125%+ at 16%
-- Quota: pulled from calculator default ($1M for Mid-Market)
