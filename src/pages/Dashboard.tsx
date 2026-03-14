@@ -97,6 +97,12 @@ export default function Dashboard() {
     [activeProfile]
   );
 
+  // Saved execution plan — derived from original profile, never from adjust sliders
+  const savedExecutionPlan = useMemo(
+    () => profile ? reverseEngineerPlan(profile.incomeGoal, profile.compPlan, profile.assumptions) : null,
+    [profile]
+  );
+
   const targetEarnings = activeProfile ? activeProfile.incomeGoal : 0;
 
   if (loading) {
