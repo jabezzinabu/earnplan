@@ -51,12 +51,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               .eq("user_id", session.user.id)
               .single();
             if (roleData) setUserRole(roleData.role as "rep" | "manager");
+            setLoading(false);
           }, 0);
         } else {
           setProfile(null);
           setUserRole(null);
+          setLoading(false);
         }
-        setLoading(false);
       }
     );
 
