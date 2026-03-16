@@ -245,6 +245,33 @@ export type Database = {
         }
         Relationships: []
       }
+      shared_scores: {
+        Row: {
+          created_at: string
+          id: string
+          label: string
+          score: number
+          sub_scores: Json
+          summary_bullets: Json
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          label: string
+          score: number
+          sub_scores?: Json
+          summary_bullets?: Json
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label?: string
+          score?: number
+          sub_scores?: Json
+          summary_bullets?: Json
+        }
+        Relationships: []
+      }
       team_members: {
         Row: {
           created_at: string
