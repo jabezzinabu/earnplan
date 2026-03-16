@@ -18,6 +18,7 @@ import PresetsPage from "./pages/Presets";
 import CommissionPage from "./pages/Commission";
 import SettingsPage from "./pages/Settings";
 import NotFound from "./pages/NotFound";
+import ScorePage from "./pages/ScorePage";
 
 const queryClient = new QueryClient();
 
