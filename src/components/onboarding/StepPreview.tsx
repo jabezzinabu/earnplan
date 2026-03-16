@@ -65,6 +65,8 @@ export default function StepPreview({ plan, compPlan, assumptions }: Props) {
 
         <div className="border-t border-border/40 mt-2" />
       </div>
+
+      <RealityScoreCard compPlan={compPlan} assumptions={assumptions} />
     </div>
   );
 }
