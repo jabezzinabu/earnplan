@@ -5,6 +5,8 @@ import RealityScoreCard from "./RealityScoreCard";
 
 interface Props {
   plan: ExecutionPlan;
+  compPlan: CommissionPlan;
+  assumptions: SalesAssumptions;
 }
 
 export default function StepPreview({ plan }: Props) {
