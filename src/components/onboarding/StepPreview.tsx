@@ -1,12 +1,15 @@
-import { ExecutionPlan } from "@/types/calculator";
+import { ExecutionPlan, CommissionPlan, SalesAssumptions } from "@/types/calculator";
 import { formatDollar } from "@/lib/income-plan";
 import { CheckCircle2 } from "lucide-react";
+import RealityScoreCard from "./RealityScoreCard";
 
 interface Props {
   plan: ExecutionPlan;
+  compPlan: CommissionPlan;
+  assumptions: SalesAssumptions;
 }
 
-export default function StepPreview({ plan }: Props) {
+export default function StepPreview({ plan, compPlan, assumptions }: Props) {
   const monthlyDeals = plan.dealsRequired / 12;
   const monthlyOpps = plan.oppsRequired / 12;
 
@@ -62,6 +65,8 @@ export default function StepPreview({ plan }: Props) {
 
         <div className="border-t border-border/40 mt-2" />
       </div>
+
+      <RealityScoreCard compPlan={compPlan} assumptions={assumptions} />
     </div>
   );
 }

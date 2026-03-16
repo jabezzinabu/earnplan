@@ -18,6 +18,7 @@ import PresetsPage from "./pages/Presets";
 import CommissionPage from "./pages/Commission";
 import SettingsPage from "./pages/Settings";
 import NotFound from "./pages/NotFound";
+import ScorePage from "./pages/ScorePage";
 
 const queryClient = new QueryClient();
 
@@ -48,6 +49,7 @@ const App = () => (
               <Route path="/commission" element={<CommissionPage />} />
               <Route path="/presets" element={<PresetsPage />} />
               <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/score/:id" element={<ScorePage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>

@@ -7,6 +7,7 @@ import ScenarioQuickView from "@/components/dashboard/ScenarioQuickView";
 import WeeklyInputModal from "@/components/dashboard/WeeklyInputModal";
 import EditPlanModal from "@/components/dashboard/EditPlanModal";
 import AssumptionCoach from "@/components/onboarding/AssumptionCoach";
+import RealityScoreCard from "@/components/onboarding/RealityScoreCard";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   loadProfile,
@@ -40,7 +41,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Share2, Copy, Check, Download, Plug, LogIn, SlidersHorizontal, Search, Pencil, RotateCcw } from "lucide-react";
+import { Share2, Copy, Check, Download, Plug, LogIn, SlidersHorizontal, Search, Pencil, RotateCcw, Target } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { DashboardHeaderSkeleton, ExecutionCardSkeleton } from "@/components/ui/skeleton-cards";
 
@@ -393,6 +394,15 @@ export default function Dashboard() {
             executionPlan={savedExecutionPlan!}
             targetEarnings={profile!.incomeGoal}
           />
+        </motion.div>
+
+        {/* Reality Score Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.12 }}
+        >
+          <RealityScoreCard compPlan={profile!.compPlan} assumptions={profile!.assumptions} />
         </motion.div>
 
         {/* Execution Plan — Secondary, collapsible */}
