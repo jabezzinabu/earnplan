@@ -1,112 +1,123 @@
 
-## Commission Calculator -- New Page
 
-Add a dedicated **Commission** page (`/commission`) that lets Rev Ops users model compensation plans and project earnings at different attainment levels. It reuses the existing calculator inputs/scenarios and adds commission-specific configuration.
+# GTM Features Build Plan (8 Features)
 
----
-
-### What the User Sees
-
-**Commission Page Layout:**
-- **Left panel: Comp Plan Builder** -- configure the commission structure
-- **Right panel: Earnings Projections** -- see projected earnings at multiple attainment levels with charts
-
-**Comp Plan Builder inputs:**
-- Base Salary (annual, USD)
-- OTE (On-Target Earnings) -- auto-calculates variable component = OTE - Base
-- Commission Model toggle: **Simple %** or **Tiered Accelerators**
-- **Simple % mode:** Single commission rate (e.g., 10% of closed revenue)
-- **Tiered mode:** Editable tier table:
-  | Attainment Range | Commission Rate |
-  |-----------------|-----------------|
-  | 0% - 100%       | 8%              |
-  | 100% - 125%     | 12%             |
-  | 125%+           | 16%             |
-  - "Add Tier" button to add more rows
-- Quota and ACV pulled from the calculator (or overridable here)
-- Attainment slider from 50% to 200% to scrub projections in real-time
-
-**Earnings Projection panel:**
-- **Summary cards:** Total Comp (base + variable), Variable Earnings, Effective Rate, W2 Earnings
-- **Attainment comparison table:** Show projected earnings side-by-side at 75%, 100%, 125%, 150%, 175% attainment
-- **Earnings curve chart:** A line/area chart (using Recharts, already installed) showing total comp vs. attainment %, with the accelerator "kink points" visible for tiered plans
-- **Model comparison mode:** Toggle to overlay Simple vs. Tiered on the same chart to compare plans
-- Formulas shown as helper text (same pattern as calculator outputs)
-
-**Nav update:** Add "Commission" as 4th nav item with a DollarSign icon.
+This is a large multi-feature build. Each feature will be completed fully before starting the next, in the order specified.
 
 ---
 
-### Technical Details
+## Feature 1: Comp Plan Reality Score
 
-**New types** (`src/types/calculator.ts`):
+**New files:**
+- `src/lib/reality-score.ts` — Scoring algorithm with 3 sub-scores (Quota Difficulty 0-33, Activity Feasibility 0-33, Win Rate Realism 0-34), using existing `solveForAttainment()` and `reverseEngineerPlan()` from `income-plan.ts`, and benchmark win rates from presets
+- `src/components/onboarding/RealityScoreCard.tsx` — Animated card with score/100, label, 3 progress bars, dynamic "What this means" paragraph, and "Share My Score" button
+- `src/pages/ScorePage.tsx` — Public page at `/score/:id` showing score, sub-scores, summary bullets, CTA to `/calculator`
 
-```
-interface CommissionTier {
-  minAttainment: number;  // e.g., 0
-  maxAttainment: number;  // e.g., 1.0 (or Infinity for uncapped)
-  rate: number;           // e.g., 0.08
-}
+**DB migration:** Create `shared_scores` table (id uuid PK, score int, label text, sub_scores jsonb, summary_bullets jsonb, created_at timestamptz) with open RLS SELECT policy, INSERT for anyone
 
-interface CommissionPlan {
-  baseSalary: number;
-  ote: number;
-  model: "simple" | "tiered";
-  simpleRate: number;
-  tiers: CommissionTier[];
-  annualQuota: number;
-  acv: number;
-}
-
-interface CommissionProjection {
-  attainment: number;
-  revenue: number;
-  variableComp: number;
-  totalComp: number;
-  effectiveRate: number;
-}
-```
-
-**New files to create:**
-- `src/lib/commission.ts` -- Pure calculation functions:
-  - `calculateCommission(plan, attainment)` returns `CommissionProjection`
-  - `projectEarningsCurve(plan, steps)` returns array of projections from 0-200%
-  - `comparePlans(planA, planB, steps)` returns side-by-side projections
-- `src/components/commission/CompPlanBuilder.tsx` -- Left panel: inputs for base, OTE, model selection, tier editor
-- `src/components/commission/EarningsProjection.tsx` -- Right panel: summary cards, comparison table, Recharts earnings curve
-- `src/components/commission/TierEditor.tsx` -- Editable table for tier ranges and rates
-- `src/components/commission/EarningsCurveChart.tsx` -- Recharts AreaChart showing comp vs. attainment
-- `src/pages/Commission.tsx` -- Page wrapper using AppLayout, same grid pattern as Index
-
-**Files to modify:**
-- `src/types/calculator.ts` -- Add commission types
-- `src/components/layout/NavBar.tsx` -- Add Commission nav link
-- `src/App.tsx` -- Add `/commission` route
-
-**Commission math (simple mode):**
-```
-variableComp = annualQuota * attainment * simpleRate
-totalComp = baseSalary + variableComp
-```
-
-**Commission math (tiered mode):**
-```
-For each tier:
-  revenueInTier = quota * (min(attainment, tier.max) - tier.min)
-  tierComp = revenueInTier * tier.rate
-variableComp = sum of all tierComps
-totalComp = baseSalary + variableComp
-```
-
-**Data persistence:** Commission plans saved to localStorage alongside scenarios (same pattern as existing scenario storage). A plan can optionally be linked to a scenario by ID.
-
-**Chart:** Uses Recharts `AreaChart` with attainment % on x-axis and total comp on y-axis. In comparison mode, two `Area` layers are rendered (one per model) with different colors.
+**Modifications:**
+- `src/components/onboarding/StepPreview.tsx` — Add RealityScoreCard below execution plan, before save button
+- `src/App.tsx` — Add `/score/:id` route
+- `src/pages/Dashboard.tsx` — Add "View my Reality Score" link
 
 ---
 
-### Default Values
-- Base Salary: $75,000
-- OTE: $150,000
-- Simple Rate: 10%
-- Default Tiers: 0-100% at 8%, 100-125% at 12%, 125%+ at 16%
-- Quota: pulled from calculator default ($1M for Mid-Market)
+## Feature 2: Public Calculator Page
+
+**New files:**
+- `src/pages/Calculator.tsx` — Standalone page at `/calculator` (replaces current Index route). Input form with comp fields + sales profile fields, "Calculate My Plan" button, output section showing income at 80/100/125/150% quota, execution plan metrics, Reality Score card, and signup CTA
+
+**Modifications:**
+- `src/App.tsx` — Point `/calculator` to new Calculator page (keep Index accessible if needed)
+- SEO meta tags via `index.html` or react-helmet
+
+---
+
+## Feature 3: Income Goal Plan Builder
+
+**New files:**
+- `src/pages/PlanBuilder.tsx` — Public page at `/plan-builder` with quick-select goal buttons ($150k-$300k + custom), comp plan inputs, sales profile inputs, output showing required attainment/revenue, execution breakdown, Reality Score, share + save CTAs
+- `src/pages/SharedPlanPublic.tsx` — Public shareable result at `/plan/:id` (extend existing SharedPlan or add new route pattern)
+
+**DB migration:** Create `shared_plans` table (id uuid PK, income_goal numeric, execution_plan jsonb, score int, summary_bullets jsonb, created_at timestamptz) with open RLS
+
+**Modifications:**
+- `src/App.tsx` — Add `/plan-builder` and `/plan/:id` routes (note: `/plan/:token` already exists for authenticated shared plans — will use a different route pattern like `/shared-plan/:id`)
+
+---
+
+## Feature 4: Recruiter Workflow
+
+**New files:**
+- `src/pages/OfferAnalysis.tsx` — Recruiter input page at `/offer-analysis` with offer details (role title, company, base/OTE/quota, commission model) + role profile fields
+- `src/pages/SharedOffer.tsx` — Candidate view at `/offer/:id` showing offer analysis, income at attainment levels, execution requirements, Reality Score, save/share CTAs
+
+**DB migration:** Create `offer_analyses` table (id uuid PK, role_title text nullable, company_name text nullable, score int, sub_scores jsonb, summary_bullets jsonb, income_scenarios jsonb, execution_plan jsonb, created_at timestamptz) with open RLS
+
+**Modifications:**
+- `src/App.tsx` — Add `/offer-analysis` and `/offer/:id` routes
+
+---
+
+## Feature 5: Free / Pro / Team Tier Gating
+
+**New files:**
+- `src/lib/tier.ts` — Tier utilities (`isProUser()`, `isTeamUser()`, `getUserTier()`)
+- `src/components/ui/UpgradeCTA.tsx` — Reusable upgrade prompt component
+- `supabase/functions/stripe-webhook/index.ts` — Handles `checkout.session.completed`, `customer.subscription.deleted`, `invoice.payment_failed`
+
+**DB migration:** Add columns to profiles table: `tier TEXT DEFAULT 'free'`, `stripe_customer_id TEXT`, `stripe_subscription_id TEXT`, `tier_expires_at TIMESTAMPTZ`
+
+**Modifications:**
+- `src/pages/Dashboard.tsx` — Add tier-gated teasers (blurred Scenario Simulator for free, blurred Pace Dashboard)
+- `src/contexts/AuthContext.tsx` — Expose tier in context
+- Stripe connector integration
+
+---
+
+## Feature 6: Weekly Habit Email
+
+**New files:**
+- `supabase/functions/send-weekly-digest/index.ts` — Edge function for weekly email via Resend
+- `src/components/settings/EmailPreferences.tsx` — Toggle for weekly digest + timezone
+
+**DB migration:** Add columns to profiles: `weekly_digest_enabled BOOLEAN DEFAULT true`, `digest_timezone TEXT DEFAULT 'America/New_York'`
+
+**Modifications:**
+- `src/pages/Settings.tsx` — Add EmailPreferences component
+- Requires RESEND_API_KEY secret
+
+---
+
+## Feature 7: Offer Evaluator Reframe (Onboarding)
+
+**Modifications:**
+- `src/components/onboarding/StepCompPlan.tsx` — Add context selector at top: "Planning my income at my current job" vs "Evaluating a job offer"
+- `src/components/onboarding/StepPreview.tsx` — Show "Offer Reality Check" variant with income at 80/100/125/150% when in offer evaluation mode
+- `src/pages/Onboarding.tsx` — Pass mode prop through steps
+
+---
+
+## Feature 8: Two-Audience Landing Page
+
+**Modifications:**
+- `src/pages/Landing.tsx` — Complete redesign with hero, "For Sales Reps" section with animated execution plan card, "What You Get (Free)" section, "For Recruiters" section with CTA to `/offer-analysis`, "For Sales Managers" team section, footer CTA
+- `src/components/layout/NavBar.tsx` — Update logged-out nav: Free Calculator, For Recruiters, Pricing, Sign In, Get Started
+
+---
+
+## Implementation Order & Dependencies
+
+```text
+Feature 1 (Reality Score)     ← foundation for Features 2, 3, 4
+Feature 2 (Public Calculator) ← uses Reality Score
+Feature 3 (Plan Builder)      ← uses Reality Score
+Feature 4 (Recruiter)         ← uses Reality Score
+Feature 7 (Offer Reframe)     ← lightweight onboarding mod
+Feature 8 (Landing Page)      ← links to Features 2, 3, 4
+Feature 5 (Tier Gating)       ← Stripe integration, gates Features on dashboard
+Feature 6 (Weekly Email)      ← requires tiers + Resend
+```
+
+Each feature is self-contained and will be committed before starting the next. Existing calculation logic, dark theme, auth flow, and AI Assumption Coach remain untouched.
+
