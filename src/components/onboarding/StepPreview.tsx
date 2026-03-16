@@ -9,7 +9,7 @@ interface Props {
   assumptions: SalesAssumptions;
 }
 
-export default function StepPreview({ plan }: Props) {
+export default function StepPreview({ plan, compPlan, assumptions }: Props) {
   const monthlyDeals = plan.dealsRequired / 12;
   const monthlyOpps = plan.oppsRequired / 12;
 
