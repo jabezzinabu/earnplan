@@ -1,6 +1,7 @@
-import { ExecutionPlan } from "@/types/calculator";
+import { ExecutionPlan, CommissionPlan, SalesAssumptions } from "@/types/calculator";
 import { formatDollar } from "@/lib/income-plan";
 import { CheckCircle2 } from "lucide-react";
+import RealityScoreCard from "./RealityScoreCard";
 
 interface Props {
   plan: ExecutionPlan;
