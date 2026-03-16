@@ -402,10 +402,7 @@ export default function Dashboard() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.12 }}
         >
-          {(() => {
-            const RealityScoreCard = require("@/components/onboarding/RealityScoreCard").default;
-            return <RealityScoreCard compPlan={profile!.compPlan} assumptions={profile!.assumptions} />;
-          })()}
+          <RealityScoreCard compPlan={profile!.compPlan} assumptions={profile!.assumptions} />
         </motion.div>
 
         {/* Execution Plan — Secondary, collapsible */}
