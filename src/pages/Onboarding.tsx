@@ -135,7 +135,7 @@ export default function Onboarding() {
                 />
               )}
               {step === 4 && (
-                <StepPreview plan={executionPlan} compPlan={compPlan} assumptions={assumptions} />
+                <StepPreview plan={executionPlan} compPlan={compPlan} assumptions={assumptions} mode={mode} />
               )}
             </motion.div>
           </AnimatePresence>
