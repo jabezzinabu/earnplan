@@ -12,9 +12,10 @@ interface Props {
   compPlan?: CommissionPlan;
 }
 
-export default function ExecutionPlanCard({ plan, assumptions }: Props) {
+export default function ExecutionPlanCard({ plan, assumptions, compPlan }: Props) {
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(!isMobile);
+  const [showScore, setShowScore] = useState(false);
 
   const monthlyDeals = plan.dealsRequired / 12;
   const monthlyOpps = plan.oppsRequired / 12;
