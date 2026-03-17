@@ -21,6 +21,8 @@ import SettingsPage from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 import ScorePage from "./pages/ScorePage";
 import PlanBuilderPage from "./pages/PlanBuilder";
+import OfferAnalysisPage from "./pages/OfferAnalysis";
+import OfferViewPage from "./pages/OfferView";
 
 const queryClient = new QueryClient();
 
@@ -54,6 +56,8 @@ const App = () => (
               <Route path="/presets" element={<PresetsPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/score/:id" element={<ScorePage />} />
+              <Route path="/offer-analysis" element={<OfferAnalysisPage />} />
+              <Route path="/offer/:id" element={<OfferViewPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
