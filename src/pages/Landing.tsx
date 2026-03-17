@@ -3,6 +3,9 @@ import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import PricingCard from "@/components/ui/PricingCard";
 import WaitlistModal from "@/components/ui/WaitlistModal";
+import heroPerson from "@/assets/hero-person.jpg";
+import testimonialAvatar from "@/assets/testimonial-avatar.jpg";
+import simulatorPerson from "@/assets/simulator-person.jpg";
 
 /* ─── scroll-reveal hook ─── */
 function useScrollReveal() {
