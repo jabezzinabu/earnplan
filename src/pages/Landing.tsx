@@ -321,11 +321,16 @@ export default function Landing() {
             <div className="fade-up">
               <h3 className="text-2xl font-bold mb-4" style={{ ...headingFont, color: "#0D1117" }}>Income Upside Simulator</h3>
               <p className="leading-relaxed mb-4" style={{ color: "#4A5568" }}>
-                +1 meeting per week: what does that earn you? What if your win rate improved by 5%? What if your ACV grew by $5k? EarnPlan calculates the income impact instantly.
+                See what small changes are actually worth in dollars.
               </p>
               <p className="font-semibold" style={{ color: "#0D1117" }}>Use it in your 1:1s. Use it every time you need a reason to make one more call.</p>
             </div>
-            <div className="fade-up rounded-xl p-6 border shadow-lg" style={{ background: "#fff", borderColor: "#EDF2F7", transitionDelay: "100ms" }}>
+            <div className="fade-up rounded-xl p-6 border shadow-lg relative" style={{ background: "#fff", borderColor: "#EDF2F7", transitionDelay: "100ms" }}>
+              {/* Simulator person avatar */}
+              <div className="absolute -top-4 -right-4 w-24 h-24 rounded-full overflow-hidden shadow-lg border-4 z-10" style={{ borderColor: "#fff" }}>
+                <img src={simulatorPerson} alt="Sales professional" className="w-full h-full object-cover" />
+                <div className="absolute inset-0 rounded-full" style={{ background: "hsla(175,70%,42%,0.08)" }} />
+              </div>
               <p className="text-xs uppercase tracking-wider mb-3" style={{ color: "#A0AEC0" }}>Income Impact</p>
               {[
                 { l: "+1 meeting/week", v: "+$19,000", total: "$219,000", color: "#38A169" },
