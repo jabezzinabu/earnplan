@@ -23,6 +23,7 @@ import ScorePage from "./pages/ScorePage";
 import PlanBuilderPage from "./pages/PlanBuilder";
 import OfferAnalysisPage from "./pages/OfferAnalysis";
 import OfferViewPage from "./pages/OfferView";
+import MyOffersPage from "./pages/MyOffers";
 
 const queryClient = new QueryClient();
 
@@ -58,6 +59,7 @@ const App = () => (
               <Route path="/score/:id" element={<ScorePage />} />
               <Route path="/offer-analysis" element={<OfferAnalysisPage />} />
               <Route path="/offer/:id" element={<OfferViewPage />} />
+              <Route path="/my-offers" element={<MyOffersPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>

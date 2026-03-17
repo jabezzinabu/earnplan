@@ -11,6 +11,7 @@ import {
   LogOut,
   LogIn,
   Settings,
+  Briefcase,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -37,6 +38,7 @@ const managerLinks = [
 const secondaryLinks = [
   { to: "/calculator", label: "Calculator", icon: Calculator },
   { to: "/commission", label: "Commission", icon: DollarSign },
+  { to: "/my-offers", label: "My Offers", icon: Briefcase },
   { to: "/presets", label: "Presets", icon: SlidersHorizontal },
 ];
 
