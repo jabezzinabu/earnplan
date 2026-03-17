@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Target, ArrowRight, ChevronDown, Share2, Save } from "lucide-react";
+import { Target, ArrowRight, ArrowLeft, ChevronDown, Share2, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,6 +24,7 @@ const ATTAINMENT_LEVELS = [0.8, 1.0, 1.25, 1.5];
 
 export default function PlanBuilderPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   // Income goal
   const [incomeGoal, setIncomeGoal] = useState(200_000);
@@ -96,9 +97,15 @@ export default function PlanBuilderPage() {
       {/* Nav */}
       <header className="border-b border-border/40 bg-background/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <img src="/logo.svg" alt="EarnPlan" className="h-6" />
-          </Link>
+          <div className="flex items-center gap-3">
+            <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
+              <ArrowLeft className="w-4 h-4" />
+              Back
+            </button>
+            <Link to="/" className="flex items-center gap-2">
+              <img src="/logo.svg" alt="EarnPlan" className="h-6" />
+            </Link>
+          </div>
           <div className="flex items-center gap-3">
             {user ? (
               <Button asChild size="sm" variant="outline">
@@ -210,7 +217,7 @@ export default function PlanBuilderPage() {
               <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${showProfile ? "rotate-180" : ""}`} />
               {!showProfile && (
                 <span className="text-xs text-muted-foreground ml-auto font-mono">
-                  {segment} · {acv.toLocaleString()} ACV · {winRate}% win rate
+                  {segment} · {formatDollar(acv)} ACV · {winRate}% win rate
                 </span>
               )}
             </button>

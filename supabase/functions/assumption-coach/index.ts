@@ -25,7 +25,11 @@ Assess each assumption against realistic benchmarks for their segment + industry
 Never use the word "wrong" or "incorrect".
 Frame high assumptions as "optimistic" not "inflated".
 Frame low assumptions as "conservative" not "too low".
-Always acknowledge the rep could be outperforming benchmarks.`;
+Always acknowledge the rep could be outperforming benchmarks.
+
+IMPORTANT: All rates in realisticScenario must be decimals between 0 and 1.
+winRate: 0.20 means 20%. meetingToOppRate: 0.30 means 30%.
+Never return percentages like 20 or 30 — always return 0.20 or 0.30.`;
 
     const userPrompt = `Rep profile:
 - Segment: ${segment}
@@ -86,9 +90,10 @@ Assess each assumption against realistic benchmarks for this profile. Flag any t
                   summary: { type: "string" },
                   realisticScenario: {
                     type: "object",
+                    description: "IMPORTANT: winRate and meetingToOppRate MUST be decimals between 0 and 1. Example: 0.20 for 20%, 0.30 for 30%. Never return whole numbers like 20 or 30.",
                     properties: {
-                      winRate: { type: "number" },
-                      meetingToOppRate: { type: "number" },
+                      winRate: { type: "number", description: "Decimal between 0 and 1. Example: 0.20 for 20%" },
+                      meetingToOppRate: { type: "number", description: "Decimal between 0 and 1. Example: 0.30 for 30%" },
                       acv: { type: "number" },
                       coverageMultiple: { type: "number" },
                     },

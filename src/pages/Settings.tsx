@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import AppLayout from "@/components/layout/AppLayout";
 import { useAuth } from "@/contexts/AuthContext";
@@ -13,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Download, Settings2, User, Plug, CalendarSync } from "lucide-react";
+import { Download, Settings2, User, Plug, CalendarSync, ArrowLeft } from "lucide-react";
 import EmailPreferences from "@/components/settings/EmailPreferences";
 import { loadProfile, loadWeeklyData } from "@/lib/income-plan";
 import { loadProfileFromSupabase, loadWeeklyFromSupabase } from "@/lib/supabase-data";
@@ -67,6 +68,7 @@ const integrations = [
 ];
 
 export default function SettingsPage() {
+  const navigate = useNavigate();
   const { user, profile: authProfile, userRole } = useAuth();
   const [settings, setSettings] = useState<IntegrationSettings>(loadSettings);
   const [configDialog, setConfigDialog] = useState<string | null>(null);
@@ -124,6 +126,10 @@ export default function SettingsPage() {
   return (
     <AppLayout>
       <div className="max-w-2xl mx-auto space-y-6">
+        <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <ArrowLeft className="w-4 h-4" />
+          Back
+        </button>
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="text-xl font-bold text-foreground flex items-center gap-2">
             <Settings2 className="w-5 h-5 text-primary" />

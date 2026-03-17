@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { Trash2, Copy, ArrowRight, Layers } from "lucide-react";
+import { Trash2, Copy, ArrowRight, ArrowLeft, Layers } from "lucide-react";
 import { toast } from "sonner";
 
 export default function ScenariosPage() {
@@ -72,6 +72,10 @@ export default function ScenariosPage() {
   return (
     <AppLayout>
       <div className="space-y-6">
+        <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <ArrowLeft className="w-4 h-4" />
+          Back
+        </button>
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold text-foreground flex items-center gap-2">

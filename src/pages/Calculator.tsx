@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Calculator as CalcIcon, ArrowRight, TrendingUp, ChevronDown, X, Loader2 } from "lucide-react";
+import { Calculator as CalcIcon, ArrowRight, ArrowLeft, TrendingUp, ChevronDown, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +22,7 @@ const ATTAINMENT_LEVELS = [0.8, 1.0, 1.25, 1.5];
 
 export default function CalculatorPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   // Comp plan inputs
   const [baseSalary, setBaseSalary] = useState(75000);
@@ -115,9 +116,15 @@ export default function CalculatorPage() {
       {/* Nav */}
       <header className="border-b border-border/40 bg-background/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <img src="/logo.svg" alt="EarnPlan" className="h-6" />
-          </Link>
+          <div className="flex items-center gap-3">
+            <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
+              <ArrowLeft className="w-4 h-4" />
+              Back
+            </button>
+            <Link to="/" className="flex items-center gap-2">
+              <img src="/logo.svg" alt="EarnPlan" className="h-6" />
+            </Link>
+          </div>
           <div className="flex items-center gap-3">
             {user ? (
               <Button asChild size="sm" variant="outline">
@@ -218,7 +225,7 @@ export default function CalculatorPage() {
               <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${showProfile ? "rotate-180" : ""}`} />
               {!showProfile && (
                 <span className="text-xs text-muted-foreground ml-auto font-mono">
-                  {segment} · {acv.toLocaleString()} ACV · {winRate}% win rate
+                  {segment} · {formatDollar(acv)} ACV · {winRate}% win rate
                 </span>
               )}
             </button>
@@ -458,11 +465,9 @@ export default function CalculatorPage() {
                 <p className="text-sm text-muted-foreground max-w-md mx-auto">
                   Create a free account to save your plan, run what-if scenarios, track weekly progress, and get AI-powered assumption coaching.
                 </p>
-                <Button asChild size="lg" className="gap-2">
-                  <Link to="/get-started">
+                <Button size="lg" className="gap-2" onClick={() => navigate('/get-started', { state: { compPlan, assumptions, incomeGoal: ote } })}>
                     Get Started Free
                     <ArrowRight className="w-4 h-4" />
-                  </Link>
                 </Button>
                 <p className="text-[11px] text-muted-foreground">
                   No credit card required · Set up in 2 minutes

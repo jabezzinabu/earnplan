@@ -6,10 +6,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { SlidersHorizontal, Pencil, Check, X } from "lucide-react";
+import { SlidersHorizontal, Pencil, Check, X, ArrowLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 export default function PresetsPage() {
+  const navigate = useNavigate();
   const [presets, setPresets] = useState<Preset[]>(DEFAULT_PRESETS);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValues, setEditValues] = useState<Preset | null>(null);
@@ -46,6 +48,10 @@ export default function PresetsPage() {
   return (
     <AppLayout>
       <div className="space-y-6">
+        <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <ArrowLeft className="w-4 h-4" />
+          Back
+        </button>
         <div>
           <h1 className="text-xl font-bold text-foreground flex items-center gap-2">
             <SlidersHorizontal className="w-5 h-5 text-primary" />

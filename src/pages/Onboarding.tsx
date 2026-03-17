@@ -1,7 +1,7 @@
-import { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useMemo, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, Save } from "lucide-react";
+import { ArrowLeft, ArrowRight, Save, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CommissionPlan, SalesAssumptions, EarnPlanProfile } from "@/types/calculator";
 import { DEFAULT_PLAN, deriveCommissionRates } from "@/lib/commission";
@@ -34,6 +34,7 @@ const defaultAssumptions: SalesAssumptions = {
 
 export default function Onboarding() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuth();
   const [step, setStep] = useState(0);
   const [mode, setMode] = useState<OnboardingMode>("planning");
@@ -43,11 +44,26 @@ export default function Onboarding() {
     return { ...DEFAULT_PLAN, simpleRate: rates.simpleRate, tiers: rates.tiers };
   });
   const [assumptions, setAssumptions] = useState<SalesAssumptions>(defaultAssumptions);
+  const [planError, setPlanError] = useState<string | null>(null);
 
-  const executionPlan = useMemo(
-    () => reverseEngineerPlan(incomeGoal, compPlan, assumptions),
-    [incomeGoal, compPlan, assumptions]
-  );
+  // Pre-populate from calculator passthrough
+  useEffect(() => {
+    const state = location.state as any;
+    if (state) {
+      if (state.incomeGoal) setIncomeGoal(state.incomeGoal);
+      if (state.compPlan) setCompPlan(state.compPlan);
+      if (state.assumptions) setAssumptions(state.assumptions);
+    }
+  }, []);
+  const executionPlan = useMemo(() => {
+    try {
+      setPlanError(null);
+      return reverseEngineerPlan(incomeGoal, compPlan, assumptions);
+    } catch (e) {
+      setPlanError("Something looks off with your assumptions — please go back and double-check your win rate and meeting conversion rate.");
+      return null;
+    }
+  }, [incomeGoal, compPlan, assumptions]);
 
   const canAdvance = () => {
     if (step === 0) return incomeGoal > 0;
@@ -57,6 +73,10 @@ export default function Onboarding() {
   };
 
   const handleSave = async () => {
+    if (!executionPlan) {
+      toast({ title: "Cannot save", description: planError || "Calculation error. Please check your assumptions.", variant: "destructive" });
+      return;
+    }
     const profile: EarnPlanProfile = { incomeGoal, compPlan, assumptions };
     saveProfile(profile);
 
@@ -135,7 +155,15 @@ export default function Onboarding() {
                 />
               )}
               {step === 4 && (
-                <StepPreview plan={executionPlan} compPlan={compPlan} assumptions={assumptions} mode={mode} />
+                planError ? (
+                  <div className="text-center py-8 space-y-4">
+                    <AlertTriangle className="w-10 h-10 text-accent mx-auto" />
+                    <p className="text-sm text-muted-foreground max-w-md mx-auto">{planError}</p>
+                    <Button variant="outline" onClick={() => setStep(2)}>Go Back to Assumptions</Button>
+                  </div>
+                ) : executionPlan ? (
+                  <StepPreview plan={executionPlan} compPlan={compPlan} assumptions={assumptions} mode={mode} />
+                ) : null
               )}
             </motion.div>
           </AnimatePresence>
