@@ -13,6 +13,7 @@ import Dashboard from "./pages/Dashboard";
 import ManagerDashboard from "./pages/ManagerDashboard";
 import SharedPlan from "./pages/SharedPlan";
 import Index from "./pages/Index";
+import CalculatorPage from "./pages/Calculator";
 import ScenariosPage from "./pages/Scenarios";
 import PresetsPage from "./pages/Presets";
 import CommissionPage from "./pages/Commission";
