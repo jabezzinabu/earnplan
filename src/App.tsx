@@ -23,6 +23,7 @@ import ScorePage from "./pages/ScorePage";
 import PlanBuilderPage from "./pages/PlanBuilder";
 import OfferAnalysisPage from "./pages/OfferAnalysis";
 import OfferViewPage from "./pages/OfferView";
+import MyOffersPage from "./pages/MyOffers";
 
 const queryClient = new QueryClient();
 
