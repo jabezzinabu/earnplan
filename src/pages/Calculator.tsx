@@ -116,9 +116,15 @@ export default function CalculatorPage() {
       {/* Nav */}
       <header className="border-b border-border/40 bg-background/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <img src="/logo.svg" alt="EarnPlan" className="h-6" />
-          </Link>
+          <div className="flex items-center gap-3">
+            <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
+              <ArrowLeft className="w-4 h-4" />
+              Back
+            </button>
+            <Link to="/" className="flex items-center gap-2">
+              <img src="/logo.svg" alt="EarnPlan" className="h-6" />
+            </Link>
+          </div>
           <div className="flex items-center gap-3">
             {user ? (
               <Button asChild size="sm" variant="outline">
