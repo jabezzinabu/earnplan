@@ -143,13 +143,13 @@ export default function Landing() {
               >
                 Check My Comp Plan Free →
               </button>
-              <a
-                href="#how-it-works"
+              <button
+                onClick={() => document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" })}
                 className="px-6 py-3 rounded-lg font-semibold border transition hover:bg-gray-50"
                 style={{ borderColor: "#E2E8F0", color: "#0D1117" }}
               >
                 See How It Works ↓
-              </a>
+              </button>
             </div>
             <p className="text-sm" style={{ color: "#718096" }}>
               ● Free forever · No credit card · Results in 60 seconds

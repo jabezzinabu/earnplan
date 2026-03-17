@@ -31,6 +31,8 @@ const TEAM_FEATURES = [
   "Rep invitation management",
 ];
 
+const headingFont: React.CSSProperties = { fontFamily: "'Sora', 'DM Sans', sans-serif" };
+
 export default function Pricing() {
   const navigate = useNavigate();
   const [waitlistOpen, setWaitlistOpen] = useState(false);
@@ -42,23 +44,26 @@ export default function Pricing() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Minimal nav */}
-      <nav className="border-b border-border px-6 py-4 flex items-center justify-between">
-        <Link to="/" className="text-lg font-bold text-foreground">
-          EarnPlan
+    <div style={{ backgroundColor: "#FAFAFA", color: "#0D1117", fontFamily: "'DM Sans', system-ui, sans-serif" }} className="min-h-screen">
+      {/* Nav */}
+      <nav className="border-b px-6 py-4 flex items-center justify-between" style={{ borderColor: "#EDF2F7", backgroundColor: "#fff" }}>
+        <Link to="/" className="flex items-center gap-2">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-[hsl(175,70%,42%)]">
+            <path d="M4 18L10 8L16 14L20 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <span className="text-lg font-bold" style={{ ...headingFont, color: "#0D1117" }}>EarnPlan</span>
         </Link>
-        <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
+        <Link to="/" className="text-sm hover:underline" style={{ color: "#718096" }}>
           ← Back
         </Link>
       </nav>
 
       <div className="max-w-5xl mx-auto px-4 py-16">
         <div className="text-center mb-12">
-          <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
+          <h1 className="text-3xl md:text-4xl font-bold mb-3" style={{ ...headingFont, color: "#0D1117" }}>
             Simple pricing. Free to start.
           </h1>
-          <p className="text-muted-foreground text-lg">
+          <p className="text-lg" style={{ color: "#718096" }}>
             From free tools to full team analytics.
           </p>
         </div>
@@ -71,6 +76,7 @@ export default function Pricing() {
             features={FREE_FEATURES}
             cta="Get Started Free →"
             onCta={() => navigate("/get-started")}
+            light
           />
           <PricingCard
             name="Pro"
@@ -81,6 +87,7 @@ export default function Pricing() {
             onCta={() => openWaitlist("pro")}
             highlighted
             badge="Most Popular"
+            light
           />
           <PricingCard
             name="Team"
@@ -89,6 +96,7 @@ export default function Pricing() {
             features={TEAM_FEATURES}
             cta="Join Waitlist — Team"
             onCta={() => openWaitlist("team")}
+            light
           />
         </div>
       </div>
