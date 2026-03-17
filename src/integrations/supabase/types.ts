@@ -77,6 +77,63 @@ export type Database = {
         }
         Relationships: []
       }
+      offer_analyses: {
+        Row: {
+          acv: number
+          annual_quota: number
+          base_salary: number
+          commission_model: string
+          company_name: string
+          created_at: string
+          id: string
+          industry: string
+          meeting_to_opp_rate: number
+          ote: number
+          role_title: string
+          sales_motion: string
+          score_snapshot: Json
+          segment: string
+          user_id: string
+          win_rate: number
+        }
+        Insert: {
+          acv?: number
+          annual_quota: number
+          base_salary: number
+          commission_model?: string
+          company_name?: string
+          created_at?: string
+          id?: string
+          industry?: string
+          meeting_to_opp_rate?: number
+          ote: number
+          role_title?: string
+          sales_motion?: string
+          score_snapshot?: Json
+          segment?: string
+          user_id: string
+          win_rate?: number
+        }
+        Update: {
+          acv?: number
+          annual_quota?: number
+          base_salary?: number
+          commission_model?: string
+          company_name?: string
+          created_at?: string
+          id?: string
+          industry?: string
+          meeting_to_opp_rate?: number
+          ote?: number
+          role_title?: string
+          sales_motion?: string
+          score_snapshot?: Json
+          segment?: string
+          user_id?: string
+          win_rate?: number
+        }
+        Relationships: []
+      }
       performance_data: {
         Row: {
           created_at: string
