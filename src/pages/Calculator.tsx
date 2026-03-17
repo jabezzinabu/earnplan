@@ -95,7 +95,15 @@ export default function CalculatorPage() {
     [ote, compPlan, assumptions]
   );
 
-  const handleCalculate = () => setCalculated(true);
+  const handleCalculate = () => {
+    setIsLoading(true);
+    setShowResultsModal(false);
+    setTimeout(() => {
+      setCalculated(true);
+      setIsLoading(false);
+      setShowResultsModal(true);
+    }, 1200);
+  };
 
   const parseCurrency = (val: string) => {
     const n = parseInt(val.replace(/[^0-9]/g, ""), 10);
