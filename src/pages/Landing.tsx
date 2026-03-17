@@ -312,7 +312,7 @@ export default function Landing() {
         </section>
 
         {/* ========== RECRUITER SECTION ========== */}
-        <section className="px-4 py-20 border-t border-border/20" style={{ backgroundColor: "#F5F3EF" }}>
+        <section className="px-4 py-20 border-t border-border/20 bg-surface-elevated">
           <div className="max-w-5xl mx-auto">
             {/* Section header */}
             <motion.div
