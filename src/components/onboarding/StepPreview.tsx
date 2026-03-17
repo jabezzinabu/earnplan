@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { ExecutionPlan, CommissionPlan, SalesAssumptions } from "@/types/calculator";
-import { formatDollar, projectIncome } from "@/lib/income-plan";
-import { CheckCircle2, Briefcase, Share2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { formatDollar } from "@/lib/income-plan";
+import { calculateCommission } from "@/lib/commission";
+import { CheckCircle2, Briefcase } from "lucide-react";
 import RealityScoreCard from "./RealityScoreCard";
 import type { OnboardingMode } from "./StepCompPlan";
 
