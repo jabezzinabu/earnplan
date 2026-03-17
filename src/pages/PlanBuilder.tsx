@@ -24,6 +24,7 @@ const ATTAINMENT_LEVELS = [0.8, 1.0, 1.25, 1.5];
 
 export default function PlanBuilderPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   // Income goal
   const [incomeGoal, setIncomeGoal] = useState(200_000);
