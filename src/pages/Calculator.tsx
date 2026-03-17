@@ -39,6 +39,8 @@ export default function CalculatorPage() {
 
   const [calculated, setCalculated] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [showResultsModal, setShowResultsModal] = useState(false);
 
   // Apply segment defaults when segment changes
   const applySegmentDefaults = (seg: Segment) => {
