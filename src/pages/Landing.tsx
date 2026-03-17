@@ -53,9 +53,9 @@ function CountUpValue({ target, prefix = "", suffix = "", decimals = 0 }: { targ
 }
 
 /* ─── section wrapper ─── */
-function Section({ children, className = "", id }: { children: ReactNode; className?: string; id?: string }) {
+function Section({ children, className = "", id, style }: { children: ReactNode; className?: string; id?: string; style?: React.CSSProperties }) {
   const ref = useScrollReveal();
-  return <section ref={ref} id={id} className={className}>{children}</section>;
+  return <section ref={ref} id={id} className={className} style={style}>{children}</section>;
 }
 
 /* ─── light theme override ─── */
