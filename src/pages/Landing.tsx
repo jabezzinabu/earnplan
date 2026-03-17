@@ -321,9 +321,9 @@ export default function Landing() {
             <div className="fade-up">
               <h3 className="text-2xl font-bold mb-4" style={{ ...headingFont, color: "#0D1117" }}>Income Upside Simulator</h3>
               <p className="leading-relaxed mb-4" style={{ color: "#4A5568" }}>
-                See what small changes are actually worth in dollars.
+                What's one extra meeting a week actually worth? What if you close 5% more? EarnPlan shows you the exact dollar impact of small behavior changes — so you always know where your next raise is hiding.
               </p>
-              <p className="font-semibold" style={{ color: "#0D1117" }}>Use it in your 1:1s. Use it every time you need a reason to make one more call.</p>
+              <p className="font-semibold" style={{ color: "#0D1117" }}>Walk into every 1:1 with a dollar amount, not a feeling.</p>
             </div>
             <div className="fade-up rounded-xl p-6 border shadow-lg relative" style={{ background: "#fff", borderColor: "#EDF2F7", transitionDelay: "100ms" }}>
               {/* Simulator person avatar */}
