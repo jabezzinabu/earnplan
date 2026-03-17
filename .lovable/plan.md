@@ -1,68 +1,112 @@
 
+## Commission Calculator -- New Page
 
-# Landing Page Redesign + Stripe UI Placeholder
+Add a dedicated **Commission** page (`/commission`) that lets Rev Ops users model compensation plans and project earnings at different attainment levels. It reuses the existing calculator inputs/scenarios and adds commission-specific configuration.
 
-This is a large, two-part feature. I'll break it into manageable implementation chunks.
+---
 
-## Part 1: Database + Shared Components
+### What the User Sees
 
-**Database**: Create a `waitlist` table with columns `id`, `email`, `plan_interest`, `created_at` and an open INSERT RLS policy (anyone can join) plus admin-only SELECT.
+**Commission Page Layout:**
+- **Left panel: Comp Plan Builder** -- configure the commission structure
+- **Right panel: Earnings Projections** -- see projected earnings at multiple attainment levels with charts
 
-**New shared components**:
-- `src/components/ui/WaitlistModal.tsx` — Modal with email input, Pro/Team radio, saves to `waitlist` table, shows confirmation
-- `src/components/ui/PricingCard.tsx` — Reusable tier card (name, price, features list, CTA button, optional "Most Popular" badge)
+**Comp Plan Builder inputs:**
+- Base Salary (annual, USD)
+- OTE (On-Target Earnings) -- auto-calculates variable component = OTE - Base
+- Commission Model toggle: **Simple %** or **Tiered Accelerators**
+- **Simple % mode:** Single commission rate (e.g., 10% of closed revenue)
+- **Tiered mode:** Editable tier table:
+  | Attainment Range | Commission Rate |
+  |-----------------|-----------------|
+  | 0% - 100%       | 8%              |
+  | 100% - 125%     | 12%             |
+  | 125%+           | 16%             |
+  - "Add Tier" button to add more rows
+- Quota and ACV pulled from the calculator (or overridable here)
+- Attainment slider from 50% to 200% to scrub projections in real-time
 
-## Part 2: Pricing Page
+**Earnings Projection panel:**
+- **Summary cards:** Total Comp (base + variable), Variable Earnings, Effective Rate, W2 Earnings
+- **Attainment comparison table:** Show projected earnings side-by-side at 75%, 100%, 125%, 150%, 175% attainment
+- **Earnings curve chart:** A line/area chart (using Recharts, already installed) showing total comp vs. attainment %, with the accelerator "kink points" visible for tiered plans
+- **Model comparison mode:** Toggle to overlay Simple vs. Tiered on the same chart to compare plans
+- Formulas shown as helper text (same pattern as calculator outputs)
 
-**`src/pages/Pricing.tsx`** — Three-tier pricing page (Free / Pro / Team) using `PricingCard`. Free CTA links to `/get-started`. Pro and Team CTAs open the `WaitlistModal`. Add route in `App.tsx`.
+**Nav update:** Add "Commission" as 4th nav item with a DollarSign icon.
 
-## Part 3: Update UpgradeCTA + Dashboard Teasers
+---
 
-**`src/components/ui/UpgradeCTA.tsx`** — Rework to open the WaitlistModal instead of navigating to `/pricing`. Add customizable copy per the spec (e.g., "See how small changes could add $20k–$40k..." for simulator, locked projected income for pace).
+### Technical Details
 
-**`src/pages/Dashboard.tsx`** — Add a free-tier teaser for the Pace Tracker section (projected income locked behind upgrade CTA).
+**New types** (`src/types/calculator.ts`):
 
-**`src/components/settings/EmailPreferences.tsx`** — For free-tier users, show the toggle disabled with "Available in Pro · Join waitlist" text and a waitlist modal trigger.
+```
+interface CommissionTier {
+  minAttainment: number;  // e.g., 0
+  maxAttainment: number;  // e.g., 1.0 (or Infinity for uncapped)
+  rate: number;           // e.g., 0.08
+}
 
-## Part 4: Landing Page Redesign
+interface CommissionPlan {
+  baseSalary: number;
+  ote: number;
+  model: "simple" | "tiered";
+  simpleRate: number;
+  tiers: CommissionTier[];
+  annualQuota: number;
+  acv: number;
+}
 
-**`src/pages/Landing.tsx`** — Complete rewrite. Light theme marketing page with inline styles/classes overriding the app's dark CSS variables. Structure:
+interface CommissionProjection {
+  attainment: number;
+  revenue: number;
+  variableComp: number;
+  totalComp: number;
+  effectiveRate: number;
+}
+```
 
-1. **Nav** — Sticky, transparent → white+shadow on scroll. Links: Free Calculator, For Recruiters, Pricing, Sign In, Get Started CTA
-2. **Hero** — "Stop working toward quota..." headline, subheadline, dual CTAs, animated mockup card with count-up numbers
-3. **Social Proof Bar** — Muted gray company name wordmarks
-4. **The Problem** — 3 problem cards with staggered fade-in
-5. **The Solution** — 3 alternating text+mockup features (Income Planning, Reality Score, Upside Simulator)
-6. **Built For** — 3 tabs (Sales Reps / Managers / Recruiters) with tab content
-7. **Free Tools** — Dark navy section, 3 tool cards linking to /calculator, /plan-builder, /offer-analysis
-8. **How It Works** — 4 connected steps with sequential reveal
-9. **Pricing Preview** — Embeds the same PricingCard components from the Pricing page
-10. **Final CTA** — Teal background, "Ready to know..." headline
-11. **Footer** — Product/Resources/Company columns, social icons, legal links
+**New files to create:**
+- `src/lib/commission.ts` -- Pure calculation functions:
+  - `calculateCommission(plan, attainment)` returns `CommissionProjection`
+  - `projectEarningsCurve(plan, steps)` returns array of projections from 0-200%
+  - `comparePlans(planA, planB, steps)` returns side-by-side projections
+- `src/components/commission/CompPlanBuilder.tsx` -- Left panel: inputs for base, OTE, model selection, tier editor
+- `src/components/commission/EarningsProjection.tsx` -- Right panel: summary cards, comparison table, Recharts earnings curve
+- `src/components/commission/TierEditor.tsx` -- Editable table for tier ranges and rates
+- `src/components/commission/EarningsCurveChart.tsx` -- Recharts AreaChart showing comp vs. attainment
+- `src/pages/Commission.tsx` -- Page wrapper using AppLayout, same grid pattern as Index
 
-**Animation approach**: Custom React hook `useScrollReveal` using IntersectionObserver to add `.visible` class. Count-up utility function for number animations. All animations via CSS transitions (no additional library needed beyond existing framer-motion).
+**Files to modify:**
+- `src/types/calculator.ts` -- Add commission types
+- `src/components/layout/NavBar.tsx` -- Add Commission nav link
+- `src/App.tsx` -- Add `/commission` route
 
-**Typography**: Import Sora (headlines) and DM Sans (body) from Google Fonts in `index.html`. Landing page uses these via inline style overrides. Monospace numbers already use JetBrains Mono from existing config.
+**Commission math (simple mode):**
+```
+variableComp = annualQuota * attainment * simpleRate
+totalComp = baseSalary + variableComp
+```
 
-**Color handling**: The landing page wraps all content in a container that overrides CSS custom properties locally (`--background`, `--foreground`, etc.) to the light color scheme, keeping the app's dark theme untouched.
+**Commission math (tiered mode):**
+```
+For each tier:
+  revenueInTier = quota * (min(attainment, tier.max) - tier.min)
+  tierComp = revenueInTier * tier.rate
+variableComp = sum of all tierComps
+totalComp = baseSalary + variableComp
+```
 
-## Files Summary
+**Data persistence:** Commission plans saved to localStorage alongside scenarios (same pattern as existing scenario storage). A plan can optionally be linked to a scenario by ID.
 
-| File | Action |
-|------|--------|
-| `src/pages/Landing.tsx` | Replace (full rewrite) |
-| `src/pages/Pricing.tsx` | Create |
-| `src/components/ui/WaitlistModal.tsx` | Create |
-| `src/components/ui/PricingCard.tsx` | Create |
-| `src/components/ui/UpgradeCTA.tsx` | Modify (use WaitlistModal) |
-| `src/components/settings/EmailPreferences.tsx` | Modify (free-tier disabled state) |
-| `src/pages/Dashboard.tsx` | Modify (pace tracker teaser) |
-| `src/App.tsx` | Modify (add /pricing route) |
-| `index.html` | Modify (add Google Font imports) |
-| DB migration | Create `waitlist` table |
+**Chart:** Uses Recharts `AreaChart` with attainment % on x-axis and total comp on y-axis. In comparison mode, two `Area` layers are rendered (one per model) with different colors.
 
-## What stays untouched
-- All authenticated app pages (dashboard logic, onboarding, calculators)
-- Dark theme CSS variables (landing overrides locally)
-- Auth flow, calculation logic, existing Supabase schema
+---
 
+### Default Values
+- Base Salary: $75,000
+- OTE: $150,000
+- Simple Rate: 10%
+- Default Tiers: 0-100% at 8%, 100-125% at 12%, 125%+ at 16%
+- Quota: pulled from calculator default ($1M for Mid-Market)

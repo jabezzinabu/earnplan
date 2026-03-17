@@ -1,575 +1,569 @@
-import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowRight, TrendingUp, Target, Sparkles, BarChart3, Users, Calendar, Link2, Zap, BarChart, CheckCircle2, Menu, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState, useEffect, useRef, ReactNode } from "react";
+import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { lovable } from "@/integrations/lovable/index";
-import { useEffect, useState } from "react";
-import { toast } from "@/hooks/use-toast";
+import PricingCard from "@/components/ui/PricingCard";
+import WaitlistModal from "@/components/ui/WaitlistModal";
 
-const DEMO_DATA = {
-  incomeGoal: 200_000,
-  dealsNeeded: 30,
-  opportunities: 120,
-  meetingsNeeded: 240,
-  weeklyMeetings: 5,
-  scenarioIncome: 224_000,
+/* ─── scroll-reveal hook ─── */
+function useScrollReveal() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add("visible"); }),
+      { threshold: 0.15 }
+    );
+    el.querySelectorAll(".fade-up").forEach((c) => io.observe(c));
+    return () => io.disconnect();
+  }, []);
+  return ref;
+}
+
+/* ─── count-up hook ─── */
+function useCountUp(target: number, duration = 800, trigger = false) {
+  const [val, setVal] = useState(0);
+  useEffect(() => {
+    if (!trigger) return;
+    const start = performance.now();
+    const tick = (time: number) => {
+      const p = Math.min((time - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setVal(Math.floor(eased * target));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, [trigger, target, duration]);
+  return val;
+}
+
+function CountUpValue({ target, prefix = "", suffix = "", decimals = 0 }: { target: number; prefix?: string; suffix?: string; decimals?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisible(true); io.disconnect(); } }, { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const val = useCountUp(target, 800, visible);
+  const formatted = decimals > 0 ? (val / Math.pow(10, decimals)).toFixed(decimals) : val.toLocaleString();
+  return <span ref={ref} className="font-mono">{prefix}{formatted}{suffix}</span>;
+}
+
+/* ─── section wrapper ─── */
+function Section({ children, className = "", id, style }: { children: ReactNode; className?: string; id?: string; style?: React.CSSProperties }) {
+  const ref = useScrollReveal();
+  return <section ref={ref} id={id} className={className} style={style}>{children}</section>;
+}
+
+/* ─── light theme override ─── */
+const lightTheme: React.CSSProperties = {
+  color: "#0D1117",
+  backgroundColor: "#FAFAFA",
+  fontFamily: "'DM Sans', system-ui, sans-serif",
 };
 
-const FEATURES = [
-  {
-    icon: Target,
-    title: "Income-First Planning",
-    description: "Start with your income goal and reverse-engineer the exact daily activity needed to hit it.",
-  },
-  {
-    icon: BarChart3,
-    title: "Scenario Simulator",
-    description: "See how small changes — one extra meeting, a higher win rate — compound into massive earnings shifts.",
-  },
-  {
-    icon: Users,
-    title: "Team Coaching",
-    description: "Managers get aggregate insights and coaching nudges to lift the whole team's performance.",
-  },
-];
-
-const RECRUITER_STEPS = [
-  {
-    number: "1",
-    title: "Enter the offer details",
-    description: "Base, OTE, quota, ACV, win rate. Takes about 60 seconds.",
-  },
-  {
-    number: "2",
-    title: "Get a shareable link",
-    description: "EarnPlan generates a clean candidate-facing page at earnplan.com/offer/[id]",
-  },
-  {
-    number: "3",
-    title: "Candidate sees their earning potential",
-    description: "At every attainment level. With a Reality Score showing if the plan is achievable.",
-  },
-];
-
-const RECRUITER_VALUE_PROPS = [
-  {
-    icon: Link2,
-    title: "No candidate signup required",
-    description: "Candidates view their offer analysis instantly. No account, no friction. They just see the numbers.",
-  },
-  {
-    icon: BarChart,
-    title: "Builds credibility",
-    description: "Showing the math behind an offer signals transparency. Candidates trust offers they can verify.",
-  },
-  {
-    icon: Zap,
-    title: "Takes 60 seconds",
-    description: "Enter the offer details once. Share the link forever. Works for every role you're filling.",
-  },
-];
+const FREE_FEATURES = ["Comp Plan Reality Score", "Income execution plan", "Public calculators", "Earnings scenarios (view only)", "1 saved plan"];
+const PRO_FEATURES = ["Everything in Free, plus:", "Income Pace Dashboard", "Scenario Simulator (interactive)", "Weekly habit email", "Unlimited saved plans", "Edit plan anytime", "Shareable plan links", "AI Assumption Coach"];
+const TEAM_FEATURES = ["Everything in Pro, plus:", "Manager team dashboard", "Team income projections", "Coaching insight card", "Team impact planning", "Rep invitation management"];
 
 export default function Landing() {
   const navigate = useNavigate();
-  const { user, userRole, loading } = useAuth();
+  const { user } = useAuth();
+  const [scrolled, setScrolled] = useState(false);
+  const [waitlistOpen, setWaitlistOpen] = useState(false);
+  const [waitlistPlan, setWaitlistPlan] = useState<"pro" | "team">("pro");
+  const [activeTab, setActiveTab] = useState<"reps" | "managers" | "recruiters">("reps");
 
   useEffect(() => {
-    if (!loading && user) {
-      if (!userRole) {
-        navigate("/select-role");
-      } else if (userRole === "manager") {
-        navigate("/manager");
-      } else {
-        navigate("/dashboard");
-      }
-    }
-  }, [user, userRole, loading, navigate]);
+    const h = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", h, { passive: true });
+    return () => window.removeEventListener("scroll", h);
+  }, []);
 
-  const handleGoogleSignIn = async () => {
-    const { error } = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
-    });
-    if (error) {
-      console.error("Sign in error:", error);
-      toast({ title: "Sign in failed", description: "Could not connect to Google. Please try again.", variant: "destructive" });
-    }
-  };
+  const openWaitlist = (plan: "pro" | "team") => { setWaitlistPlan(plan); setWaitlistOpen(true); };
 
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const headingFont: React.CSSProperties = { fontFamily: "'Sora', 'DM Sans', sans-serif" };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      {/* Header */}
-      <header className="border-b border-border/30 bg-background/80 backdrop-blur-lg sticky top-0 z-50">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
-              <TrendingUp className="w-4 h-4 text-primary" />
-            </div>
-            <span className="font-bold text-foreground tracking-tight">EarnPlan</span>
+    <div style={lightTheme} className="min-h-screen">
+      {/* ───── NAV ───── */}
+      <nav
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          scrolled ? "bg-white/95 backdrop-blur shadow-sm" : "bg-transparent"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="text-[hsl(175,70%,42%)]">
+              <path d="M4 18L10 8L16 14L20 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span className="text-xl font-bold" style={{ ...headingFont, color: "#0D1117" }}>EarnPlan</span>
+          </Link>
+          <div className="hidden md:flex items-center gap-6 text-sm" style={{ color: "#4A5568" }}>
+            <Link to="/calculator" className="hover:text-[#0D1117] transition-colors">Free Calculator</Link>
+            <Link to="/offer-analysis" className="hover:text-[#0D1117] transition-colors">For Recruiters</Link>
+            <Link to="/pricing" className="hover:text-[#0D1117] transition-colors">Pricing</Link>
+            {user ? (
+              <Link to="/dashboard" className="hover:text-[#0D1117] transition-colors">Dashboard</Link>
+            ) : (
+              <Link to="/get-started" className="hover:text-[#0D1117] transition-colors">Sign In</Link>
+            )}
           </div>
-
-          <nav className="hidden md:flex items-center gap-6">
-            <button
-              onClick={() => navigate("/calculator")}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Free Calculator
-            </button>
-            <a
-              href="#for-teams"
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              For Teams
-            </a>
-            <button
-              onClick={() => navigate("/pricing")}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Pricing
-            </button>
-          </nav>
-
-          <div className="hidden md:flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-muted-foreground hover:text-foreground"
-              onClick={handleGoogleSignIn}
-            >
-              Sign In
-            </Button>
-            <Button
-              size="sm"
-              className="gap-1"
-              onClick={() => navigate("/get-started")}
-            >
-              Get Started
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Button>
-          </div>
-
-          {/* Mobile menu button */}
           <button
-            className="md:hidden p-2 text-muted-foreground hover:text-foreground"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            onClick={() => navigate(user ? "/dashboard" : "/get-started")}
+            className="bg-[hsl(175,70%,42%)] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:brightness-110 transition"
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {user ? "Dashboard" : "Get Started Free →"}
           </button>
         </div>
+      </nav>
 
-        {/* Mobile menu */}
-        {mobileMenuOpen && (
-          <div className="md:hidden border-t border-border/30 bg-background px-4 py-4 space-y-3">
-            <button
-              onClick={() => { navigate("/calculator"); setMobileMenuOpen(false); }}
-              className="block w-full text-left text-sm text-muted-foreground hover:text-foreground"
-            >
-              Free Calculator
-            </button>
-            <a
-              href="#for-teams"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block w-full text-left text-sm text-muted-foreground hover:text-foreground"
-            >
-              For Teams
-            </a>
-            <button
-              onClick={() => { navigate("/pricing"); setMobileMenuOpen(false); }}
-              className="block w-full text-left text-sm text-muted-foreground hover:text-foreground"
-            >
-              Pricing
-            </button>
-            <div className="pt-2 border-t border-border/30 flex flex-col gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="justify-start text-muted-foreground hover:text-foreground"
-                onClick={() => { handleGoogleSignIn(); setMobileMenuOpen(false); }}
+      {/* ───── HERO ───── */}
+      <Section className="pt-32 pb-20 px-4 sm:px-6 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "radial-gradient(circle, #0D1117 1px, transparent 1px)", backgroundSize: "24px 24px" }} />
+        <div className="max-w-7xl mx-auto relative grid lg:grid-cols-5 gap-12 items-center">
+          <div className="lg:col-span-3 fade-up">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] mb-4" style={{ color: "hsl(175,70%,42%)" }}>
+              Sales Income Planning
+            </p>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight mb-6" style={{ ...headingFont, color: "#0D1117" }}>
+              Stop working toward quota.{" "}
+              <span style={{ color: "hsl(175,70%,42%)" }}>Start working toward your income goal.</span>
+            </h1>
+            <p className="text-lg mb-8 max-w-xl" style={{ color: "#4A5568" }}>
+              EarnPlan reverse-engineers your income target into a daily execution plan — so you always know exactly what today needs to look like to hit $200k, $250k, or more.
+            </p>
+            <div className="flex flex-wrap gap-3 mb-4">
+              <button
+                onClick={() => navigate("/calculator")}
+                className="bg-[hsl(175,70%,42%)] text-white px-6 py-3 rounded-lg font-semibold hover:brightness-110 transition"
               >
-                Sign In
-              </Button>
-              <Button
-                size="sm"
-                className="gap-1"
-                onClick={() => { navigate("/get-started"); setMobileMenuOpen(false); }}
+                Check My Comp Plan Free →
+              </button>
+              <a
+                href="#how-it-works"
+                className="px-6 py-3 rounded-lg font-semibold border transition hover:bg-gray-50"
+                style={{ borderColor: "#E2E8F0", color: "#0D1117" }}
               >
-                Get Started
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Button>
+                See How It Works ↓
+              </a>
             </div>
-          </div>
-        )}
-      </header>
-
-      {/* Hero */}
-      <main className="flex-1">
-        <section className="flex items-center justify-center px-4 py-12 md:py-20">
-          <div className="max-w-3xl w-full space-y-10">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="text-center space-y-4"
-            >
-              <h1 className="text-3xl md:text-5xl font-bold text-foreground leading-tight">
-                What does{" "}
-                <span className="text-primary">$200K</span>{" "}
-                look like in your calendar?
-              </h1>
-              <p className="text-muted-foreground text-base md:text-lg max-w-xl mx-auto">
-                Turn your income goal into a daily sales execution plan.
-                See exactly how many meetings, opportunities, and deals you need.
-              </p>
-            </motion.div>
-
-            {/* Demo Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="glass-card p-6 md:p-8 max-w-lg mx-auto"
-            >
-              <div className="flex items-center gap-2 mb-5">
-                <Target className="w-4 h-4 text-primary" />
-                <span className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
-                  Income Goal
-                </span>
-                <span className="metric-value text-primary ml-auto">
-                  $200,000
-                </span>
-              </div>
-
-              <div className="space-y-1 mb-6">
-                <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-3">
-                  Execution Plan
-                </h3>
-                <div className="border-t border-border/40" />
-                {[
-                  { label: "Deals Needed", value: DEMO_DATA.dealsNeeded },
-                  { label: "Opportunities", value: DEMO_DATA.opportunities },
-                  { label: "Meetings Needed", value: DEMO_DATA.meetingsNeeded },
-                  { label: "Weekly Meetings", value: DEMO_DATA.weeklyMeetings },
-                ].map((row) => (
-                  <div
-                    key={row.label}
-                    className="flex items-center justify-between py-2"
-                  >
-                    <span className="text-sm text-muted-foreground">{row.label}</span>
-                    <span className="font-mono font-semibold text-foreground">{row.value}</span>
-                  </div>
-                ))}
-                <div className="border-t border-border/40" />
-              </div>
-
-              <div className="rounded-lg bg-primary/5 border border-primary/20 p-3 flex items-start gap-3">
-                <Sparkles className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-                <div>
-                  <p className="text-sm text-foreground font-medium">
-                    +1 meeting/week →{" "}
-                    <span className="text-primary font-bold">
-                      ${DEMO_DATA.scenarioIncome.toLocaleString()} projected income
-                    </span>
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Small changes compound into big earnings.
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* CTAs */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.4, delay: 0.4 }}
-              className="flex flex-col sm:flex-row items-center justify-center gap-3"
-            >
-              <Button
-                size="lg"
-                className="w-full sm:w-auto gap-2 text-base"
-                onClick={() => navigate("/get-started")}
-              >
-                Try Your Own Numbers
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                className="w-full sm:w-auto text-base"
-                onClick={handleGoogleSignIn}
-              >
-                Sign In with Google
-              </Button>
-            </motion.div>
-
-            <p className="text-center text-xs text-muted-foreground">
-              No credit card required. See your plan in 2 minutes.
+            <p className="text-sm" style={{ color: "#718096" }}>
+              ● Free forever · No credit card · Results in 60 seconds
             </p>
           </div>
-        </section>
 
-        {/* Features Section */}
-        <section className="px-4 py-16 border-t border-border/20">
-          <div className="max-w-4xl mx-auto">
-            <motion.h2
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              className="text-center text-xl md:text-2xl font-bold text-foreground mb-10"
+          {/* Animated mockup card */}
+          <div className="lg:col-span-2 fade-up" style={{ transitionDelay: "200ms" }}>
+            <div
+              className="rounded-2xl p-6 shadow-2xl border"
+              style={{
+                background: "#fff",
+                borderColor: "hsl(175,70%,42%,0.3)",
+                boxShadow: "0 0 40px hsl(175,70%,42%,0.1), 0 25px 50px -12px rgba(0,0,0,0.15)",
+                transform: "rotate(-2deg)",
+              }}
             >
-              Everything you need to plan, track, and earn more
-            </motion.h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {FEATURES.map((f, i) => (
-                <motion.div
-                  key={f.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                  className="glass-card p-6 space-y-3"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                    <f.icon className="w-5 h-5 text-primary" />
+              <p className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: "#718096" }}>Your Plan to Earn</p>
+              <p className="text-3xl font-bold font-mono mb-4" style={{ color: "#0D1117" }}>
+                $<CountUpValue target={200000} />
+              </p>
+              <div className="space-y-3 text-sm">
+                {[
+                  { label: "Required Attainment", val: <CountUpValue target={131} suffix="%" /> },
+                  { label: "Meetings / Week", val: <CountUpValue target={44} decimals={1} /> },
+                  { label: "Deals / Month", val: <CountUpValue target={44} decimals={1} /> },
+                  { label: "Monthly Pipeline", val: <span>$<CountUpValue target={327500} /></span> },
+                ].map((r) => (
+                  <div key={r.label} className="flex justify-between py-1.5" style={{ borderBottom: "1px solid #EDF2F7" }}>
+                    <span style={{ color: "#718096" }}>{r.label}</span>
+                    <span className="font-semibold font-mono" style={{ color: "#0D1117" }}>{r.val}</span>
                   </div>
-                  <h3 className="font-semibold text-foreground">{f.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {f.description}
-                  </p>
-                </motion.div>
+                ))}
+                <div className="flex items-center justify-between pt-2">
+                  <span style={{ color: "#718096" }}>Reality Score</span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold font-mono" style={{ color: "#0D1117" }}><CountUpValue target={72} />/100</span>
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">Solid Plan 🟢</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      {/* ───── SOCIAL PROOF ───── */}
+      <Section className="py-10 border-y" style={{ background: "#F5F7FA", borderColor: "#EDF2F7" }}>
+        <div className="max-w-5xl mx-auto text-center fade-up">
+          <p className="text-sm mb-4" style={{ color: "#A0AEC0" }}>Trusted by SaaS sales reps at companies like</p>
+          <div className="flex flex-wrap justify-center gap-8 text-lg font-bold" style={{ color: "#CBD5E0" }}>
+            {["Salesforce", "HubSpot", "Outreach", "Gong", "Salesloft"].map((c) => (
+              <span key={c}>{c}</span>
+            ))}
+          </div>
+        </div>
+      </Section>
+
+      {/* ───── THE PROBLEM ───── */}
+      <Section className="py-20 px-4 sm:px-6">
+        <div className="max-w-5xl mx-auto">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] mb-3 fade-up" style={{ color: "hsl(175,70%,42%)" }}>The Problem</p>
+          <h2 className="text-3xl sm:text-4xl font-bold mb-12 max-w-3xl fade-up" style={{ ...headingFont, color: "#0D1117" }}>
+            Most sales tools track what you did. None of them tell you what you need to do to earn the income you actually want.
+          </h2>
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              { icon: "🎯", title: "Working toward quota, not income", desc: "Your quota was set by your company. Your mortgage was set by your life. Most reps hit 100% and still feel broke." },
+              { icon: "📊", title: "Activity trackers miss the point", desc: "Logging 87 calls doesn't tell you if you're on pace for $200k. It just tells you that you made 87 calls." },
+              { icon: "💸", title: "Commission surprises", desc: "Reps don't know what they'll actually make until they get their paycheck. By then it's too late to adjust." },
+            ].map((c, i) => (
+              <div
+                key={c.title}
+                className="fade-up rounded-xl p-6 border hover:shadow-lg hover:border-[hsl(175,70%,42%,0.3)] transition-all duration-300"
+                style={{ background: "#fff", borderColor: "#EDF2F7", transitionDelay: `${i * 80}ms` }}
+              >
+                <span className="text-2xl mb-3 block">{c.icon}</span>
+                <h3 className="font-bold mb-2" style={{ ...headingFont, color: "#0D1117" }}>{c.title}</h3>
+                <p className="text-sm leading-relaxed" style={{ color: "#4A5568" }}>{c.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Section>
+
+      {/* ───── THE SOLUTION ───── */}
+      <Section className="py-20 px-4 sm:px-6" style={{ background: "#F5F7FA" }}>
+        <div className="max-w-6xl mx-auto">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] mb-3 fade-up" style={{ color: "hsl(175,70%,42%)" }}>The Solution</p>
+          <h2 className="text-3xl sm:text-4xl font-bold mb-4 fade-up" style={{ ...headingFont, color: "#0D1117" }}>
+            EarnPlan is your personal earnings GPS for sales.
+          </h2>
+          <p className="text-lg mb-16 fade-up" style={{ color: "#4A5568" }}>
+            Tell EarnPlan what you want to earn. It tells you exactly what to do every day to get there.
+          </p>
+
+          {/* Feature 1 */}
+          <div className="grid lg:grid-cols-2 gap-12 items-center mb-20">
+            <div className="fade-up">
+              <h3 className="text-2xl font-bold mb-4" style={{ ...headingFont, color: "#0D1117" }}>Income-First Planning</h3>
+              <p className="leading-relaxed mb-4" style={{ color: "#4A5568" }}>
+                Enter your income target, comp plan, and sales profile. EarnPlan reverse-engineers exactly what you need: deals, meetings, pipeline, win rate — all the way down to what today looks like.
+              </p>
+              <p className="font-semibold" style={{ color: "#0D1117" }}>No quota math. Just income math.</p>
+            </div>
+            <div className="fade-up rounded-xl p-6 border shadow-lg" style={{ background: "#fff", borderColor: "#EDF2F7", transitionDelay: "100ms" }}>
+              <p className="text-xs uppercase tracking-wider mb-3" style={{ color: "#A0AEC0" }}>Your Execution Plan</p>
+              {[
+                { l: "Weekly Meetings", v: "4.4" }, { l: "Monthly Deals", v: "4.4" },
+                { l: "Monthly Pipeline", v: "$327,500" }, { l: "Required Attainment", v: "131%" },
+              ].map((r) => (
+                <div key={r.l} className="flex justify-between py-2 text-sm" style={{ borderBottom: "1px solid #EDF2F7" }}>
+                  <span style={{ color: "#718096" }}>{r.l}</span>
+                  <span className="font-mono font-semibold" style={{ color: "#0D1117" }}>{r.v}</span>
+                </div>
               ))}
             </div>
           </div>
-        </section>
 
-        {/* For Teams anchor */}
-        <section id="for-teams" className="px-4 py-16 border-t border-border/20">
-          <div className="max-w-4xl mx-auto text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="space-y-4"
-            >
-              <span className="text-xs font-semibold uppercase tracking-widest text-primary">For Teams</span>
-              <h2 className="text-xl md:text-2xl font-bold text-foreground">
-                Give every rep a plan. Give every manager visibility.
-              </h2>
-              <p className="text-muted-foreground text-sm md:text-base max-w-xl mx-auto">
-                Roll out income-based planning across your org. Managers see aggregate pipeline health and coaching opportunities at a glance.
-              </p>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* ========== RECRUITER SECTION ========== */}
-        <section className="px-4 py-20 border-t border-border/20 bg-surface-elevated">
-          <div className="max-w-5xl mx-auto">
-            {/* Section header */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-center space-y-4 mb-14"
-            >
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-                For Recruiters & Staffing Agencies
-              </span>
-              <h2 className="text-2xl md:text-4xl font-bold text-foreground leading-tight max-w-2xl mx-auto">
-                Send candidates a shareable offer breakdown — not just a number.
-              </h2>
-              <p className="text-muted-foreground text-sm md:text-base max-w-xl mx-auto leading-relaxed">
-                Generate a professional offer analysis in 60 seconds.
-                Show candidates exactly what they'd earn at 80%, 100%,
-                125%, and 150% of quota — before they sign.
-              </p>
-            </motion.div>
-
-            {/* Two-column: Steps + Mockup */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 mb-16 items-start">
-              {/* Left — How it works */}
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                className="space-y-2"
-              >
-                <h3 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-6">
-                  How it works
-                </h3>
-                <div className="relative">
-                  {/* Connecting line */}
-                  <div className="hidden lg:block absolute left-[18px] top-[40px] bottom-[40px] w-px bg-primary/20" />
-
-                  <div className="space-y-8">
-                    {RECRUITER_STEPS.map((step, i) => (
-                      <motion.div
-                        key={step.number}
-                        initial={{ opacity: 0, y: 15 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ delay: i * 0.15 }}
-                        className="flex gap-4"
-                      >
-                        <div className="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold shrink-0 relative z-10">
-                          {step.number}
-                        </div>
-                        <div className="pt-1">
-                          <p className="font-semibold text-foreground text-sm">{step.title}</p>
-                          <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{step.description}</p>
-                        </div>
-                      </motion.div>
-                    ))}
+          {/* Feature 2 */}
+          <div className="grid lg:grid-cols-2 gap-12 items-center mb-20">
+            <div className="fade-up rounded-xl p-6 border shadow-lg order-2 lg:order-1" style={{ background: "#fff", borderColor: "#EDF2F7" }}>
+              <div className="text-center mb-4">
+                <p className="text-5xl font-bold font-mono" style={{ color: "#0D1117" }}>72<span className="text-2xl" style={{ color: "#A0AEC0" }}>/100</span></p>
+                <p className="text-sm font-semibold mt-1" style={{ color: "hsl(175,70%,42%)" }}>Solid Plan 🟢</p>
+              </div>
+              {[
+                { l: "Quota Difficulty", v: 73 }, { l: "Activity Feasibility", v: 85 }, { l: "Win Rate Realism", v: 59 },
+              ].map((s) => (
+                <div key={s.l} className="mb-2">
+                  <div className="flex justify-between text-xs mb-1">
+                    <span style={{ color: "#718096" }}>{s.l}</span>
+                    <span className="font-mono" style={{ color: "#0D1117" }}>{s.v}%</span>
+                  </div>
+                  <div className="h-2 rounded-full" style={{ background: "#EDF2F7" }}>
+                    <div className="h-2 rounded-full" style={{ width: `${s.v}%`, background: "hsl(175,70%,42%)" }} />
                   </div>
                 </div>
-              </motion.div>
+              ))}
+            </div>
+            <div className="fade-up order-1 lg:order-2" style={{ transitionDelay: "100ms" }}>
+              <h3 className="text-2xl font-bold mb-4" style={{ ...headingFont, color: "#0D1117" }}>Reality Score</h3>
+              <p className="leading-relaxed mb-4" style={{ color: "#4A5568" }}>
+                EarnPlan scores your comp plan against real-world benchmarks for your segment and industry. See if your quota is realistic, whether your win rate is above or below benchmark, and what you'd need to do to improve your score.
+              </p>
+              <p className="font-semibold" style={{ color: "#0D1117" }}>Share your score with peers. LinkedIn loves this.</p>
+            </div>
+          </div>
 
-              {/* Right — Candidate view mockup */}
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                className="flex justify-center lg:justify-end"
+          {/* Feature 3 */}
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div className="fade-up">
+              <h3 className="text-2xl font-bold mb-4" style={{ ...headingFont, color: "#0D1117" }}>Income Upside Simulator</h3>
+              <p className="leading-relaxed mb-4" style={{ color: "#4A5568" }}>
+                +1 meeting per week: what does that earn you? What if your win rate improved by 5%? What if your ACV grew by $5k? EarnPlan calculates the income impact instantly.
+              </p>
+              <p className="font-semibold" style={{ color: "#0D1117" }}>Use it in your 1:1s. Use it every time you need a reason to make one more call.</p>
+            </div>
+            <div className="fade-up rounded-xl p-6 border shadow-lg" style={{ background: "#fff", borderColor: "#EDF2F7", transitionDelay: "100ms" }}>
+              <p className="text-xs uppercase tracking-wider mb-3" style={{ color: "#A0AEC0" }}>Income Impact</p>
+              {[
+                { l: "+1 meeting/week", v: "+$19,000", total: "$219,000", color: "#38A169" },
+                { l: "+5% win rate", v: "+$29,000", total: "$229,000", color: "#38A169" },
+                { l: "+$5K ACV", v: "+$87,000", total: "$287,000", color: "#38A169" },
+              ].map((r) => (
+                <div key={r.l} className="flex items-center justify-between py-3 text-sm" style={{ borderBottom: "1px solid #EDF2F7" }}>
+                  <span style={{ color: "#718096" }}>{r.l}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono font-semibold" style={{ color: r.color }}>{r.v}</span>
+                    <span className="font-mono text-xs" style={{ color: "#A0AEC0" }}>→ {r.total}</span>
+                    <span style={{ color: r.color }}>↗</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      {/* ───── BUILT FOR ───── */}
+      <Section className="py-20 px-4 sm:px-6">
+        <div className="max-w-5xl mx-auto">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] mb-3 fade-up" style={{ color: "hsl(175,70%,42%)" }}>Built For</p>
+          <h2 className="text-3xl sm:text-4xl font-bold mb-10 fade-up" style={{ ...headingFont, color: "#0D1117" }}>
+            One platform. Three ways to use it.
+          </h2>
+          <div className="flex gap-2 mb-8 fade-up">
+            {(["reps", "managers", "recruiters"] as const).map((t) => (
+              <button
+                key={t}
+                onClick={() => setActiveTab(t)}
+                className="px-4 py-2 rounded-lg text-sm font-semibold transition-all"
+                style={{
+                  background: activeTab === t ? "hsl(175,70%,42%)" : "#EDF2F7",
+                  color: activeTab === t ? "#fff" : "#4A5568",
+                }}
               >
+                {t === "reps" ? "Sales Reps" : t === "managers" ? "Sales Managers" : "Recruiters"}
+              </button>
+            ))}
+          </div>
+          <div className="fade-up rounded-xl p-8 border" style={{ background: "#fff", borderColor: "#EDF2F7" }}>
+            {activeTab === "reps" && (
+              <div>
+                <h3 className="text-xl font-bold mb-4" style={{ ...headingFont, color: "#0D1117" }}>Know your number. Hit your number.</h3>
+                <ul className="space-y-2 mb-6 text-sm" style={{ color: "#4A5568" }}>
+                  <li>→ Set your income goal and get your daily plan</li>
+                  <li>→ Score your comp plan before committing to it</li>
+                  <li>→ Simulate income scenarios in real time</li>
+                  <li>→ Track your weekly pace toward earnings goal</li>
+                </ul>
+                <button onClick={() => navigate("/calculator")} className="bg-[hsl(175,70%,42%)] text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:brightness-110 transition">
+                  Check My Comp Plan Free →
+                </button>
+              </div>
+            )}
+            {activeTab === "managers" && (
+              <div>
+                <h3 className="text-xl font-bold mb-4" style={{ ...headingFont, color: "#0D1117" }}>Coach with data. Not gut feel.</h3>
+                <ul className="space-y-2 mb-6 text-sm" style={{ color: "#4A5568" }}>
+                  <li>→ See which reps are on pace for their income goals</li>
+                  <li>→ Run scenario simulations in 1:1 coaching sessions</li>
+                  <li>→ View team-level income projections and pipeline needs</li>
+                  <li>→ No activity surveillance — just earnings signals</li>
+                </ul>
+                <button onClick={() => navigate("/pricing")} className="bg-[hsl(175,70%,42%)] text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:brightness-110 transition">
+                  Explore Team Features →
+                </button>
+              </div>
+            )}
+            {activeTab === "recruiters" && (
+              <div>
+                <h3 className="text-xl font-bold mb-4" style={{ ...headingFont, color: "#0D1117" }}>Show candidates what an offer is really worth.</h3>
+                <ul className="space-y-2 mb-6 text-sm" style={{ color: "#4A5568" }}>
+                  <li>→ Build a shareable offer analysis in 60 seconds</li>
+                  <li>→ Show earnings at 80%, 100%, 125%, and 150% attainment</li>
+                  <li>→ Candidate views without signing up</li>
+                  <li>→ Score the offer's realism before sending</li>
+                </ul>
+                <button onClick={() => navigate("/offer-analysis")} className="bg-[hsl(175,70%,42%)] text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:brightness-110 transition">
+                  Create a Candidate Offer Analysis →
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </Section>
+
+      {/* ───── FREE TOOLS ───── */}
+      <Section className="py-20 px-4 sm:px-6" style={{ background: "#0A1628" }}>
+        <div className="max-w-5xl mx-auto text-center">
+          <h2 className="text-3xl sm:text-4xl font-bold mb-12 fade-up" style={{ ...headingFont, color: "#fff" }}>
+            Three free tools. No signup required.
+          </h2>
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              { icon: "📊", title: "Comp Plan Reality Score", desc: "Score your comp plan 0–100. See if your quota is achievable. Share your score on LinkedIn.", cta: "Score My Plan →", to: "/calculator" },
+              { icon: "💰", title: "Income Goal Plan Builder", desc: "Enter your income goal. Get the exact execution plan. Free, instant, shareable.", cta: "Build My Plan →", to: "/plan-builder" },
+              { icon: "📋", title: "Offer Analysis for Recruiters", desc: "Generate a shareable offer breakdown. Show candidates their realistic earnings.", cta: "Analyze an Offer →", to: "/offer-analysis" },
+            ].map((t, i) => (
+              <div
+                key={t.title}
+                className="fade-up rounded-xl p-6 text-left"
+                style={{ background: "#131E30", border: "1px solid #1E2D3D", transitionDelay: `${i * 80}ms` }}
+              >
+                <span className="text-2xl mb-3 block">{t.icon}</span>
+                <h3 className="font-bold mb-2" style={{ ...headingFont, color: "#fff" }}>{t.title}</h3>
+                <p className="text-sm mb-4" style={{ color: "#8899A6" }}>{t.desc}</p>
+                <button
+                  onClick={() => navigate(t.to)}
+                  className="text-sm font-semibold transition hover:brightness-110"
+                  style={{ color: "hsl(175,70%,42%)" }}
+                >
+                  {t.cta}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Section>
+
+      {/* ───── HOW IT WORKS ───── */}
+      <Section id="how-it-works" className="py-20 px-4 sm:px-6">
+        <div className="max-w-5xl mx-auto">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] mb-3 fade-up" style={{ color: "hsl(175,70%,42%)" }}>How It Works</p>
+          <h2 className="text-3xl sm:text-4xl font-bold mb-14 fade-up" style={{ ...headingFont, color: "#0D1117" }}>
+            From income goal to execution plan in under 5 minutes.
+          </h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 relative">
+            <div className="hidden lg:block absolute top-8 left-[12.5%] right-[12.5%] h-0.5" style={{ background: "#EDF2F7" }} />
+            {[
+              { n: "1", title: "Set Your Goal", desc: "Enter your income target for the year." },
+              { n: "2", title: "Build Your Plan", desc: "EarnPlan generates your full execution plan instantly." },
+              { n: "3", title: "Score Your Plan", desc: "See your Reality Score — know if your plan is achievable." },
+              { n: "4", title: "Track Your Pace", desc: "Log weekly results and watch your projected earnings update." },
+            ].map((s, i) => (
+              <div key={s.n} className="fade-up text-center relative" style={{ transitionDelay: `${i * 100}ms` }}>
                 <div
-                  className="w-full max-w-sm rounded-xl border border-border bg-card text-card-foreground shadow-lg p-6 space-y-5"
-                  style={{ transform: "rotate(-1.5deg)" }}
+                  className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4 text-lg font-bold relative z-10"
+                  style={{ background: "hsl(175,70%,42%,0.1)", color: "hsl(175,70%,42%)" }}
                 >
-                  <div>
-                    <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Offer Analysis</p>
-                    <p className="text-sm text-foreground font-semibold mt-1">Senior AE · Acme Corp</p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-3">
-                      What This Offer Is Worth
-                    </p>
-                    <div className="border-t border-border/40" />
-                    {[
-                      { level: "At 80% quota", amount: "$142,000", highlight: false },
-                      { level: "At 100% quota", amount: "$160,000", highlight: true },
-                      { level: "At 125% quota", amount: "$184,000", highlight: false },
-                      { level: "At 150% quota", amount: "$208,000", highlight: false },
-                    ].map((row) => (
-                      <div key={row.level} className="flex items-center justify-between py-2">
-                        <span className="text-sm text-muted-foreground">{row.level}</span>
-                        <div className="flex items-center gap-2">
-                          <span className={`font-mono font-semibold ${row.highlight ? "text-primary" : "text-foreground"}`}>
-                            {row.amount}
-                          </span>
-                          {row.highlight && (
-                            <span className="text-[10px] uppercase tracking-wider text-primary font-semibold">← OTE</span>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                    <div className="border-t border-border/40" />
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Reality Score</span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-foreground">74/100</span>
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-metric-green/10 text-metric-green font-medium">
-                        Solid Plan 🟢
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="border-t border-border/40 pt-3 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-muted-foreground">Meetings/week to hit OTE</span>
-                      <span className="text-xs font-mono font-semibold text-foreground">5.2</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-muted-foreground">Win rate required</span>
-                      <span className="text-xs font-mono font-semibold text-foreground">25%</span>
-                    </div>
-                  </div>
+                  {s.n}
                 </div>
-              </motion.div>
-            </div>
-
-            {/* Value prop cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-              {RECRUITER_VALUE_PROPS.map((prop, i) => (
-                <motion.div
-                  key={prop.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                  className="rounded-xl border border-border bg-card text-card-foreground p-6 space-y-3"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                    <prop.icon className="w-5 h-5 text-primary" />
-                  </div>
-                  <h3 className="font-semibold text-foreground">{prop.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{prop.description}</p>
-                </motion.div>
-              ))}
-            </div>
-
-            {/* CTA */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              className="text-center space-y-3"
-            >
-              <Button
-                size="lg"
-                variant="outline"
-                className="gap-2 border-primary text-primary hover:bg-primary/10"
-                onClick={() => navigate("/offer-analysis")}
-              >
-                Create a Candidate Offer Analysis
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-              <p className="text-xs text-muted-foreground">
-                Free to use · Sign in required to save and share
-              </p>
-            </motion.div>
+                <h3 className="font-bold mb-2" style={{ ...headingFont, color: "#0D1117" }}>{s.title}</h3>
+                <p className="text-sm" style={{ color: "#718096" }}>{s.desc}</p>
+              </div>
+            ))}
           </div>
-        </section>
+        </div>
+      </Section>
 
-        {/* Rep Testimonial */}
-        <section className="px-4 py-16 border-t border-border/20">
-          <div className="max-w-2xl mx-auto text-center">
-            <motion.blockquote
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              className="glass-card p-8"
-            >
-              <p className="text-foreground text-lg leading-relaxed italic">
-                "I finally stopped guessing and started planning. Within a month I was booking
-                the right number of meetings — and my pipeline showed it."
-              </p>
-              <footer className="mt-4 text-sm text-muted-foreground">
-                — Enterprise AE, SaaS Company
-              </footer>
-            </motion.blockquote>
+      {/* ───── PRICING PREVIEW ───── */}
+      <Section className="py-20 px-4 sm:px-6" style={{ background: "#F5F7FA" }}>
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold mb-3 fade-up" style={{ ...headingFont, color: "#0D1117" }}>
+              Simple pricing. Free to start.
+            </h2>
           </div>
-        </section>
-      </main>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 fade-up">
+            <PricingCard name="Free" price="$0" priceDetail="Free forever" features={FREE_FEATURES} cta="Get Started Free →" onCta={() => navigate("/get-started")} />
+            <PricingCard name="Pro" price="$15" priceDetail="Per rep / month" features={PRO_FEATURES} cta="Join Waitlist — Pro" onCta={() => openWaitlist("pro")} highlighted badge="Most Popular" />
+            <PricingCard name="Team" price="$79" priceDetail="Up to 5 reps · $149 for 15" features={TEAM_FEATURES} cta="Join Waitlist — Team" onCta={() => openWaitlist("team")} />
+          </div>
+        </div>
+      </Section>
 
-      {/* Footer */}
-      <footer className="border-t border-border/20 py-8 px-4">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-primary/20 flex items-center justify-center">
-              <TrendingUp className="w-3 h-3 text-primary" />
-            </div>
-            <span className="text-sm font-semibold text-foreground">EarnPlan</span>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} EarnPlan. Built for sales professionals.
+      {/* ───── FINAL CTA ───── */}
+      <Section className="py-20 px-4 sm:px-6" style={{ background: "hsl(175,70%,42%)" }}>
+        <div className="max-w-3xl mx-auto text-center fade-up">
+          <h2 className="text-3xl sm:text-4xl font-bold mb-4" style={{ ...headingFont, color: "#fff" }}>
+            Ready to know exactly what it takes to hit your income goal?
+          </h2>
+          <p className="text-lg mb-8" style={{ color: "rgba(255,255,255,0.85)" }}>
+            Free forever. No credit card. Results in 60 seconds.
+          </p>
+          <button
+            onClick={() => navigate("/calculator")}
+            className="bg-white px-8 py-4 rounded-lg font-bold text-lg hover:bg-gray-50 transition"
+            style={{ color: "hsl(175,70%,42%)" }}
+          >
+            Check My Comp Plan Free →
+          </button>
+          <p className="mt-4 text-sm" style={{ color: "rgba(255,255,255,0.7)" }}>
+            Or{" "}
+            <Link to="/offer-analysis" className="underline hover:text-white">
+              create a candidate offer analysis
+            </Link>{" "}
+            for your next placement →
           </p>
         </div>
+      </Section>
+
+      {/* ───── FOOTER ───── */}
+      <footer className="py-16 px-4 sm:px-6 border-t" style={{ background: "#fff", borderColor: "#EDF2F7" }}>
+        <div className="max-w-5xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-[hsl(175,70%,42%)]">
+                  <path d="M4 18L10 8L16 14L20 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span className="font-bold" style={{ ...headingFont, color: "#0D1117" }}>EarnPlan</span>
+              </div>
+              <p className="text-xs" style={{ color: "#A0AEC0" }}>Sales income planning for the modern rep.</p>
+            </div>
+            <div>
+              <h4 className="font-semibold text-sm mb-3" style={{ color: "#0D1117" }}>Product</h4>
+              <div className="space-y-2 text-sm" style={{ color: "#718096" }}>
+                <Link to="/calculator" className="block hover:text-[#0D1117]">Free Calculator</Link>
+                <Link to="/plan-builder" className="block hover:text-[#0D1117]">Plan Builder</Link>
+                <Link to="/offer-analysis" className="block hover:text-[#0D1117]">Offer Analysis</Link>
+                <Link to="/pricing" className="block hover:text-[#0D1117]">For Teams</Link>
+              </div>
+            </div>
+            <div>
+              <h4 className="font-semibold text-sm mb-3" style={{ color: "#0D1117" }}>Resources</h4>
+              <div className="space-y-2 text-sm" style={{ color: "#718096" }}>
+                <span className="block">Blog (coming soon)</span>
+                <Link to="/pricing" className="block hover:text-[#0D1117]">Pricing</Link>
+                <Link to="/offer-analysis" className="block hover:text-[#0D1117]">For Recruiters</Link>
+              </div>
+            </div>
+            <div>
+              <h4 className="font-semibold text-sm mb-3" style={{ color: "#0D1117" }}>Company</h4>
+              <div className="space-y-2 text-sm" style={{ color: "#718096" }}>
+                <span className="block">About</span>
+                <span className="block">Contact</span>
+              </div>
+            </div>
+          </div>
+          <div className="pt-8 border-t flex flex-col sm:flex-row items-center justify-between gap-4" style={{ borderColor: "#EDF2F7" }}>
+            <p className="text-xs" style={{ color: "#A0AEC0" }}>© 2025 EarnPlan. All rights reserved.</p>
+            <div className="flex gap-4 text-xs" style={{ color: "#A0AEC0" }}>
+              <span>Privacy Policy</span>
+              <span>Terms of Service</span>
+            </div>
+          </div>
+        </div>
       </footer>
+
+      <WaitlistModal open={waitlistOpen} onOpenChange={setWaitlistOpen} defaultPlan={waitlistPlan} />
+
+      <style>{`
+        .fade-up {
+          opacity: 0;
+          transform: translateY(24px);
+          transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .fade-up.visible {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      `}</style>
     </div>
   );
 }
