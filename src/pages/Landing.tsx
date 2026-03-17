@@ -159,10 +159,24 @@ export default function Landing() {
             </p>
           </div>
 
-          {/* Animated mockup card */}
-          <div className="lg:col-span-2 fade-up" style={{ transitionDelay: "200ms" }}>
+          {/* Hero image + mockup card */}
+          <div className="lg:col-span-2 fade-up relative" style={{ transitionDelay: "200ms" }}>
+            {/* Person image - behind card on desktop */}
+            <div className="hidden lg:block absolute -left-8 -top-4 bottom-0 w-[85%] z-0">
+              <div className="relative w-full h-full rounded-2xl overflow-hidden">
+                <img src={heroPerson} alt="Sales professional planning income" className="w-full h-full object-cover" />
+                <div className="absolute inset-0" style={{ background: "hsla(175,70%,42%,0.08)" }} />
+              </div>
+            </div>
+            {/* Mobile: full-width person image */}
+            <div className="lg:hidden mb-6">
+              <div className="relative rounded-2xl overflow-hidden aspect-[3/4] max-w-xs mx-auto">
+                <img src={heroPerson} alt="Sales professional planning income" className="w-full h-full object-cover" />
+                <div className="absolute inset-0" style={{ background: "hsla(175,70%,42%,0.08)" }} />
+              </div>
+            </div>
             <div
-              className="rounded-2xl p-6 shadow-2xl border"
+              className="rounded-2xl p-6 shadow-2xl border relative z-10"
               style={{
                 background: "#fff",
                 borderColor: "hsl(175,70%,42%,0.3)",
