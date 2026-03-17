@@ -20,6 +20,7 @@ import CommissionPage from "./pages/Commission";
 import SettingsPage from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 import ScorePage from "./pages/ScorePage";
+import PlanBuilderPage from "./pages/PlanBuilder";
 
 const queryClient = new QueryClient();
 
