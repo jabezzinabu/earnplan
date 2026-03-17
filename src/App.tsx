@@ -45,7 +45,8 @@ const App = () => (
                 }
               />
               <Route path="/plan/:token" element={<SharedPlan />} />
-              <Route path="/calculator" element={<Index />} />
+              <Route path="/calculator" element={<CalculatorPage />} />
+              <Route path="/old-calculator" element={<Index />} />
               <Route path="/scenarios" element={<ScenariosPage />} />
               <Route path="/commission" element={<CommissionPage />} />
               <Route path="/presets" element={<PresetsPage />} />
