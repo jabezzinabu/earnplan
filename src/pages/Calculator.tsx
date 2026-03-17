@@ -22,6 +22,7 @@ const ATTAINMENT_LEVELS = [0.8, 1.0, 1.25, 1.5];
 
 export default function CalculatorPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   // Comp plan inputs
   const [baseSalary, setBaseSalary] = useState(75000);
