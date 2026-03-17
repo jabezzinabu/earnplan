@@ -470,9 +470,9 @@ export default function Landing() {
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 fade-up">
-            <PricingCard name="Free" price="$0" priceDetail="Free forever" features={FREE_FEATURES} cta="Get Started Free →" onCta={() => navigate("/get-started")} />
-            <PricingCard name="Pro" price="$15" priceDetail="Per rep / month" features={PRO_FEATURES} cta="Join Waitlist — Pro" onCta={() => openWaitlist("pro")} highlighted badge="Most Popular" />
-            <PricingCard name="Team" price="$79" priceDetail="Up to 5 reps · $149 for 15" features={TEAM_FEATURES} cta="Join Waitlist — Team" onCta={() => openWaitlist("team")} />
+            <PricingCard name="Free" price="$0" priceDetail="Free forever" features={FREE_FEATURES} cta="Get Started Free →" onCta={() => navigate("/get-started")} light />
+            <PricingCard name="Pro" price="$15" priceDetail="Per rep / month" features={PRO_FEATURES} cta="Join Waitlist — Pro" onCta={() => openWaitlist("pro")} highlighted badge="Most Popular" light />
+            <PricingCard name="Team" price="$79" priceDetail="Up to 5 reps · $149 for 15" features={TEAM_FEATURES} cta="Join Waitlist — Team" onCta={() => openWaitlist("team")} light />
           </div>
         </div>
       </Section>
