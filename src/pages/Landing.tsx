@@ -275,7 +275,7 @@ export default function Landing() {
             <div className="fade-up rounded-xl p-6 border shadow-lg" style={{ background: "#fff", borderColor: "#EDF2F7", transitionDelay: "100ms" }}>
               <p className="text-xs uppercase tracking-wider mb-3" style={{ color: "#A0AEC0" }}>Your Execution Plan</p>
               {[
-                { l: "Weekly Meetings", v: "4.4" }, { l: "Monthly Deals", v: "4.4" },
+                { l: "Weekly Meetings", v: "6.2" }, { l: "Monthly Deals", v: "2.1" },
                 { l: "Monthly Pipeline", v: "$327,500" }, { l: "Required Attainment", v: "131%" },
               ].map((r) => (
                 <div key={r.l} className="flex justify-between py-2 text-sm" style={{ borderBottom: "1px solid #EDF2F7" }}>
