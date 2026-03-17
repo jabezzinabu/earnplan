@@ -51,6 +51,14 @@ export default function ExecutionPlanCard({ plan, assumptions, compPlan }: Props
                   Required: {Math.round(plan.requiredAttainment * 100)}% of quota
                 </span>
               )}
+              {compPlan && assumptions && (
+                <button
+                  onClick={(e) => { e.stopPropagation(); setShowScore(true); }}
+                  className="text-xs text-primary hover:text-primary/80 transition-colors font-medium whitespace-nowrap"
+                >
+                  View Reality Score →
+                </button>
+              )}
               <ChevronDown
                 className={`w-4 h-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
               />
