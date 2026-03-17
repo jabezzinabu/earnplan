@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Calculator as CalcIcon, ArrowRight, TrendingUp, ChevronDown, X, Loader2 } from "lucide-react";
+import { Calculator as CalcIcon, ArrowRight, ArrowLeft, TrendingUp, ChevronDown, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
