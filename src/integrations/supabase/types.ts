@@ -174,6 +174,7 @@ export type Database = {
         Row: {
           avatar_url: string | null
           created_at: string
+          digest_timezone: string
           display_name: string | null
           email: string | null
           id: string
@@ -183,10 +184,12 @@ export type Database = {
           tier_expires_at: string | null
           updated_at: string
           user_id: string
+          weekly_digest_enabled: boolean
         }
         Insert: {
           avatar_url?: string | null
           created_at?: string
+          digest_timezone?: string
           display_name?: string | null
           email?: string | null
           id?: string
@@ -196,10 +199,12 @@ export type Database = {
           tier_expires_at?: string | null
           updated_at?: string
           user_id: string
+          weekly_digest_enabled?: boolean
         }
         Update: {
           avatar_url?: string | null
           created_at?: string
+          digest_timezone?: string
           display_name?: string | null
           email?: string | null
           id?: string
@@ -209,6 +214,7 @@ export type Database = {
           tier_expires_at?: string | null
           updated_at?: string
           user_id?: string
+          weekly_digest_enabled?: boolean
         }
         Relationships: []
       }
