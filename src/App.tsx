@@ -21,6 +21,8 @@ import SettingsPage from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 import ScorePage from "./pages/ScorePage";
 import PlanBuilderPage from "./pages/PlanBuilder";
+import OfferAnalysisPage from "./pages/OfferAnalysis";
+import OfferViewPage from "./pages/OfferView";
 
 const queryClient = new QueryClient();
 
