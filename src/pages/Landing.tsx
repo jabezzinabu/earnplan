@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, TrendingUp, Target, Sparkles, BarChart3, Users, Calendar, Briefcase, Shield, Link2, CheckCircle2 } from "lucide-react";
+import { ArrowRight, TrendingUp, Target, Sparkles, BarChart3, Users, Calendar, Link2, Zap, BarChart, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { lovable } from "@/integrations/lovable/index";
@@ -34,6 +34,42 @@ const FEATURES = [
   },
 ];
 
+const RECRUITER_STEPS = [
+  {
+    number: "1",
+    title: "Enter the offer details",
+    description: "Base, OTE, quota, ACV, win rate. Takes about 60 seconds.",
+  },
+  {
+    number: "2",
+    title: "Get a shareable link",
+    description: "EarnPlan generates a clean candidate-facing page at earnplan.com/offer/[id]",
+  },
+  {
+    number: "3",
+    title: "Candidate sees their earning potential",
+    description: "At every attainment level. With a Reality Score showing if the plan is achievable.",
+  },
+];
+
+const RECRUITER_VALUE_PROPS = [
+  {
+    icon: Link2,
+    title: "No candidate signup required",
+    description: "Candidates view their offer analysis instantly. No account, no friction. They just see the numbers.",
+  },
+  {
+    icon: BarChart,
+    title: "Builds credibility",
+    description: "Showing the math behind an offer signals transparency. Candidates trust offers they can verify.",
+  },
+  {
+    icon: Zap,
+    title: "Takes 60 seconds",
+    description: "Enter the offer details once. Share the link forever. Works for every role you're filling.",
+  },
+];
+
 export default function Landing() {
   const navigate = useNavigate();
   const { user, userRole, loading } = useAuth();
@@ -63,7 +99,7 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
-      <header className="border-b border-border/30 bg-background/80 backdrop-blur-lg">
+      <header className="border-b border-border/30 bg-background/80 backdrop-blur-lg sticky top-0 z-50">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
@@ -71,14 +107,46 @@ export default function Landing() {
             </div>
             <span className="font-bold text-foreground tracking-tight">EarnPlan</span>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground hover:text-foreground"
-            onClick={handleGoogleSignIn}
-          >
-            Sign In with Google
-          </Button>
+
+          <nav className="hidden md:flex items-center gap-6">
+            <button
+              onClick={() => navigate("/calculator")}
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Free Calculator
+            </button>
+            <a
+              href="#for-teams"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              For Teams
+            </a>
+            <button
+              onClick={() => navigate("/pricing")}
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Pricing
+            </button>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground hover:text-foreground"
+              onClick={handleGoogleSignIn}
+            >
+              Sign In
+            </Button>
+            <Button
+              size="sm"
+              className="gap-1"
+              onClick={() => navigate("/get-started")}
+            >
+              Get Started
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -186,15 +254,6 @@ export default function Landing() {
             <p className="text-center text-xs text-muted-foreground">
               No credit card required. See your plan in 2 minutes.
             </p>
-
-            <div className="text-center pt-2">
-              <button
-                onClick={() => navigate("/offer-analysis")}
-                className="text-sm text-primary hover:text-primary/80 underline underline-offset-4 transition-colors"
-              >
-                Recruiter? Analyze an offer for your candidate →
-              </button>
-            </div>
           </div>
         </section>
 
@@ -232,93 +291,193 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Recruiter Section */}
-        <section className="px-4 py-16 border-t border-border/20 bg-primary/[0.02]">
-          <div className="max-w-4xl mx-auto">
+        {/* For Teams anchor */}
+        <section id="for-teams" className="px-4 py-16 border-t border-border/20">
+          <div className="max-w-4xl mx-auto text-center">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="text-center space-y-3 mb-10"
+              className="space-y-4"
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-medium mb-2">
-                <Briefcase className="w-3 h-3" />
-                For Recruiters
-              </div>
+              <span className="text-xs font-semibold uppercase tracking-widest text-primary">For Teams</span>
               <h2 className="text-xl md:text-2xl font-bold text-foreground">
-                Close candidates with <span className="text-primary">offer transparency</span>
+                Give every rep a plan. Give every manager visibility.
               </h2>
               <p className="text-muted-foreground text-sm md:text-base max-w-xl mx-auto">
-                Show candidates exactly what their comp plan means in practice — the meetings, deals, and pipeline needed to earn at every attainment level.
+                Roll out income-based planning across your org. Managers see aggregate pipeline health and coaching opportunities at a glance.
+              </p>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ========== RECRUITER SECTION ========== */}
+        <section className="px-4 py-20 border-t border-border/20" style={{ backgroundColor: "#F5F3EF" }}>
+          <div className="max-w-5xl mx-auto">
+            {/* Section header */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center space-y-4 mb-14"
+            >
+              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+                For Recruiters & Staffing Agencies
+              </span>
+              <h2 className="text-2xl md:text-4xl font-bold text-foreground leading-tight max-w-2xl mx-auto">
+                Send candidates a shareable offer breakdown — not just a number.
+              </h2>
+              <p className="text-muted-foreground text-sm md:text-base max-w-xl mx-auto leading-relaxed">
+                Generate a professional offer analysis in 60 seconds.
+                Show candidates exactly what they'd earn at 80%, 100%,
+                125%, and 150% of quota — before they sign.
               </p>
             </motion.div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-              {[
-                {
-                  icon: Shield,
-                  title: "Reality Score",
-                  description: "Every offer gets a feasibility score based on quota-to-OTE ratio, win rates, and market benchmarks.",
-                },
-                {
-                  icon: Link2,
-                  title: "Shareable Link",
-                  description: "Save the analysis and send a branded link to your candidate — no login required for them.",
-                },
-                {
-                  icon: CheckCircle2,
-                  title: "Attainment Scenarios",
-                  description: "Show compensation at 80%, 100%, 125%, and 150% attainment so candidates see the full picture.",
-                },
-              ].map((f, i) => (
+            {/* Two-column: Steps + Mockup */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 mb-16 items-start">
+              {/* Left — How it works */}
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                className="space-y-2"
+              >
+                <h3 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-6">
+                  How it works
+                </h3>
+                <div className="relative">
+                  {/* Connecting line */}
+                  <div className="hidden lg:block absolute left-[18px] top-[40px] bottom-[40px] w-px bg-primary/20" />
+
+                  <div className="space-y-8">
+                    {RECRUITER_STEPS.map((step, i) => (
+                      <motion.div
+                        key={step.number}
+                        initial={{ opacity: 0, y: 15 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: i * 0.15 }}
+                        className="flex gap-4"
+                      >
+                        <div className="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold shrink-0 relative z-10">
+                          {step.number}
+                        </div>
+                        <div className="pt-1">
+                          <p className="font-semibold text-foreground text-sm">{step.title}</p>
+                          <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{step.description}</p>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Right — Candidate view mockup */}
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                className="flex justify-center lg:justify-end"
+              >
+                <div
+                  className="w-full max-w-sm rounded-xl border border-border bg-card text-card-foreground shadow-lg p-6 space-y-5"
+                  style={{ transform: "rotate(-1.5deg)" }}
+                >
+                  <div>
+                    <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Offer Analysis</p>
+                    <p className="text-sm text-foreground font-semibold mt-1">Senior AE · Acme Corp</p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-3">
+                      What This Offer Is Worth
+                    </p>
+                    <div className="border-t border-border/40" />
+                    {[
+                      { level: "At 80% quota", amount: "$142,000", highlight: false },
+                      { level: "At 100% quota", amount: "$160,000", highlight: true },
+                      { level: "At 125% quota", amount: "$184,000", highlight: false },
+                      { level: "At 150% quota", amount: "$208,000", highlight: false },
+                    ].map((row) => (
+                      <div key={row.level} className="flex items-center justify-between py-2">
+                        <span className="text-sm text-muted-foreground">{row.level}</span>
+                        <div className="flex items-center gap-2">
+                          <span className={`font-mono font-semibold ${row.highlight ? "text-primary" : "text-foreground"}`}>
+                            {row.amount}
+                          </span>
+                          {row.highlight && (
+                            <span className="text-[10px] uppercase tracking-wider text-primary font-semibold">← OTE</span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                    <div className="border-t border-border/40" />
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-muted-foreground">Reality Score</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-bold text-foreground">74/100</span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-green-500/10 text-green-600 font-medium">
+                        Solid Plan 🟢
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="border-t border-border/40 pt-3 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-muted-foreground">Meetings/week to hit OTE</span>
+                      <span className="text-xs font-mono font-semibold text-foreground">5.2</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-muted-foreground">Win rate required</span>
+                      <span className="text-xs font-mono font-semibold text-foreground">25%</span>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Value prop cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+              {RECRUITER_VALUE_PROPS.map((prop, i) => (
                 <motion.div
-                  key={f.title}
+                  key={prop.title}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
-                  className="glass-card p-6 space-y-3"
+                  className="rounded-xl border border-border bg-card text-card-foreground p-6 space-y-3"
                 >
                   <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                    <f.icon className="w-5 h-5 text-primary" />
+                    <prop.icon className="w-5 h-5 text-primary" />
                   </div>
-                  <h3 className="font-semibold text-foreground">{f.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{f.description}</p>
+                  <h3 className="font-semibold text-foreground">{prop.title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{prop.description}</p>
                 </motion.div>
               ))}
             </div>
 
-            {/* Recruiter testimonial */}
-            <motion.blockquote
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              className="glass-card p-6 md:p-8 max-w-2xl mx-auto text-center mb-8"
-            >
-              <p className="text-foreground text-base leading-relaxed italic">
-                "Candidates used to ask 'is this a good offer?' Now I send them the EarnPlan link and they can see for themselves. Close rate on offers went up 30%."
-              </p>
-              <footer className="mt-4 text-sm text-muted-foreground">
-                — Senior Technical Recruiter, Series C Startup
-              </footer>
-            </motion.blockquote>
-
+            {/* CTA */}
             <motion.div
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
-              className="text-center"
+              className="text-center space-y-3"
             >
               <Button
                 size="lg"
                 variant="outline"
-                className="gap-2 border-primary/30 text-primary hover:bg-primary/10"
+                className="gap-2 border-primary text-primary hover:bg-primary/10"
                 onClick={() => navigate("/offer-analysis")}
               >
-                <Briefcase className="w-4 h-4" />
-                Analyze an Offer
+                Create a Candidate Offer Analysis
                 <ArrowRight className="w-4 h-4" />
               </Button>
+              <p className="text-xs text-muted-foreground">
+                Free to use · Sign in required to save and share
+              </p>
             </motion.div>
           </div>
         </section>
