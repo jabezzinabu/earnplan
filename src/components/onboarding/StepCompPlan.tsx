@@ -5,14 +5,18 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import TierEditor from "@/components/commission/TierEditor";
-import { DollarSign, Target, BarChart3, Settings } from "lucide-react";
+import { DollarSign, Target, BarChart3, Settings, Briefcase, TrendingUp } from "lucide-react";
 import { deriveCommissionRates } from "@/lib/commission";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
+export type OnboardingMode = "planning" | "evaluating";
+
 interface Props {
   plan: CommissionPlan;
   onChange: (plan: CommissionPlan) => void;
+  mode: OnboardingMode;
+  onModeChange: (mode: OnboardingMode) => void;
 }
 
 type Path = "quick" | "rates" | "custom";
@@ -48,7 +52,7 @@ const paths = [
   },
 ];
 
-export default function StepCompPlan({ plan, onChange }: Props) {
+export default function StepCompPlan({ plan, onChange, mode, onModeChange }: Props) {
   const [selectedPath, setSelectedPath] = useState<Path>("quick");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -186,20 +190,57 @@ export default function StepCompPlan({ plan, onChange }: Props) {
 
   return (
     <div className="space-y-4">
+      {/* Context Selector */}
+      <div className="space-y-2">
+        <p className="text-xs font-medium text-muted-foreground text-center uppercase tracking-wider">
+          What are you doing today?
+        </p>
+        <div className="grid grid-cols-2 gap-2 max-w-sm mx-auto">
+          <button
+            onClick={() => onModeChange("planning")}
+            className={cn(
+              "rounded-xl border-2 p-3 text-left transition-all duration-200",
+              mode === "planning"
+                ? "border-primary bg-primary/5"
+                : "border-border/50 hover:border-border"
+            )}
+          >
+            <TrendingUp className="w-4 h-4 text-primary mb-1" />
+            <p className="text-xs font-semibold text-foreground leading-tight">Planning my income</p>
+            <p className="text-[9px] text-muted-foreground mt-0.5">At my current job</p>
+          </button>
+          <button
+            onClick={() => onModeChange("evaluating")}
+            className={cn(
+              "rounded-xl border-2 p-3 text-left transition-all duration-200",
+              mode === "evaluating"
+                ? "border-primary bg-primary/5"
+                : "border-border/50 hover:border-border"
+            )}
+          >
+            <Briefcase className="w-4 h-4 text-primary mb-1" />
+            <p className="text-xs font-semibold text-foreground leading-tight">Evaluating a job offer</p>
+            <p className="text-[9px] text-muted-foreground mt-0.5">See what it's really worth</p>
+          </button>
+        </div>
+      </div>
+
       {/* Compact header */}
       <div className="text-center space-y-1">
         <div className="w-10 h-10 md:w-14 md:h-14 rounded-xl bg-primary/20 flex items-center justify-center mx-auto mb-2">
           <DollarSign className="w-5 h-5 md:w-7 md:h-7 text-primary" />
         </div>
         <h2 className="text-xl md:text-3xl font-bold text-foreground">
-          Map your comp plan
+          {mode === "evaluating" ? "Enter the offer details" : "Map your comp plan"}
         </h2>
         <p className="text-muted-foreground text-xs md:text-sm">
-          How well do you know your commission structure?
+          {mode === "evaluating"
+            ? "We'll show you what this offer is really worth."
+            : "How well do you know your commission structure?"}
         </p>
       </div>
 
-      {/* Path Selector — horizontal pills on mobile, cards on desktop */}
+      {/* Path Selector */}
       <div className="grid grid-cols-3 gap-1.5 md:gap-2 mx-auto max-w-md">
         {paths.map((p) => (
           <button
@@ -229,7 +270,7 @@ export default function StepCompPlan({ plan, onChange }: Props) {
         ))}
       </div>
 
-      {/* Path Content — tight spacing on mobile */}
+      {/* Path Content */}
       <div className="max-w-md mx-auto">
         {selectedPath === "quick" && (
           <div className="space-y-3 md:space-y-5 animate-in fade-in duration-300">

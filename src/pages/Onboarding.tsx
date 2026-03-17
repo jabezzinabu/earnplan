@@ -11,7 +11,7 @@ import { saveProfileToSupabase, saveScenarioToSupabase } from "@/lib/supabase-da
 import { useAuth } from "@/contexts/AuthContext";
 import { RealisticScenario } from "@/lib/assumption-coach";
 import StepIncomeGoal from "@/components/onboarding/StepIncomeGoal";
-import StepCompPlan from "@/components/onboarding/StepCompPlan";
+import StepCompPlan, { type OnboardingMode } from "@/components/onboarding/StepCompPlan";
 import StepAssumptions from "@/components/onboarding/StepAssumptions";
 import AssumptionCoach from "@/components/onboarding/AssumptionCoach";
 import StepPreview from "@/components/onboarding/StepPreview";
@@ -36,6 +36,7 @@ export default function Onboarding() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [step, setStep] = useState(0);
+  const [mode, setMode] = useState<OnboardingMode>("planning");
   const [incomeGoal, setIncomeGoal] = useState(200_000);
   const [compPlan, setCompPlan] = useState<CommissionPlan>(() => {
     const rates = deriveCommissionRates(DEFAULT_PLAN.baseSalary, DEFAULT_PLAN.ote, DEFAULT_PLAN.annualQuota);
@@ -121,7 +122,7 @@ export default function Onboarding() {
                 <StepIncomeGoal value={incomeGoal} onChange={setIncomeGoal} />
               )}
               {step === 1 && (
-                <StepCompPlan plan={compPlan} onChange={setCompPlan} />
+                <StepCompPlan plan={compPlan} onChange={setCompPlan} mode={mode} onModeChange={setMode} />
               )}
               {step === 2 && (
                 <StepAssumptions assumptions={assumptions} onChange={setAssumptions} />
@@ -134,7 +135,7 @@ export default function Onboarding() {
                 />
               )}
               {step === 4 && (
-                <StepPreview plan={executionPlan} compPlan={compPlan} assumptions={assumptions} />
+                <StepPreview plan={executionPlan} compPlan={compPlan} assumptions={assumptions} mode={mode} />
               )}
             </motion.div>
           </AnimatePresence>
@@ -162,7 +163,7 @@ export default function Onboarding() {
             ) : (
               <Button onClick={handleSave} className="gap-1">
                 <Save className="w-4 h-4" />
-                Save My Plan
+                {mode === "evaluating" ? "Save & Track" : "Save My Plan"}
               </Button>
             )}
           </div>
