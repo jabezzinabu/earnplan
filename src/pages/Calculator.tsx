@@ -469,8 +469,11 @@ export default function CalculatorPage() {
                 </p>
               </motion.div>
             )}
-          </motion.div>
-        )}
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
     </div>
   );
