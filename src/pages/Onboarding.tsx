@@ -11,7 +11,7 @@ import { saveProfileToSupabase, saveScenarioToSupabase } from "@/lib/supabase-da
 import { useAuth } from "@/contexts/AuthContext";
 import { RealisticScenario } from "@/lib/assumption-coach";
 import StepIncomeGoal from "@/components/onboarding/StepIncomeGoal";
-import StepCompPlan from "@/components/onboarding/StepCompPlan";
+import StepCompPlan, { type OnboardingMode } from "@/components/onboarding/StepCompPlan";
 import StepAssumptions from "@/components/onboarding/StepAssumptions";
 import AssumptionCoach from "@/components/onboarding/AssumptionCoach";
 import StepPreview from "@/components/onboarding/StepPreview";
