@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 export default function PresetsPage() {
+  const navigate = useNavigate();
   const [presets, setPresets] = useState<Preset[]>(DEFAULT_PRESETS);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValues, setEditValues] = useState<Preset | null>(null);
