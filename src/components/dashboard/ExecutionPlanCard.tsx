@@ -102,5 +102,16 @@ export default function ExecutionPlanCard({ plan, assumptions, compPlan }: Props
         </CollapsibleContent>
       </div>
     </Collapsible>
+
+      {compPlan && assumptions && (
+        <RealityScoreModal
+          open={showScore}
+          onOpenChange={setShowScore}
+          compPlan={compPlan}
+          assumptions={assumptions}
+        />
+      )}
+    </>
   );
 }
+
