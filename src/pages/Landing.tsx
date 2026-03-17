@@ -4,7 +4,7 @@ import { ArrowRight, TrendingUp, Target, Sparkles, BarChart3, Users, Calendar, L
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { lovable } from "@/integrations/lovable/index";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "@/hooks/use-toast";
 
 const DEMO_DATA = {
