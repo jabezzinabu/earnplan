@@ -1,12 +1,14 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { User, Session } from "@supabase/supabase-js";
+import type { Tier } from "@/lib/tier";
 
 interface AuthContextValue {
   user: User | null;
   session: Session | null;
   loading: boolean;
   userRole: "rep" | "manager" | null;
+  tier: Tier;
   profile: { display_name: string; email: string; avatar_url: string } | null;
   signOut: () => Promise<void>;
   setRole: (role: "rep" | "manager") => Promise<void>;
@@ -17,6 +19,7 @@ const AuthContext = createContext<AuthContextValue>({
   session: null,
   loading: true,
   userRole: null,
+  tier: "free",
   profile: null,
   signOut: async () => {},
   setRole: async () => {},
@@ -27,6 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [userRole, setUserRole] = useState<"rep" | "manager" | null>(null);
+  const [tier, setTier] = useState<Tier>("free");
   const [profile, setProfile] = useState<AuthContextValue["profile"]>(null);
 
   useEffect(() => {
@@ -40,10 +44,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setTimeout(async () => {
             const { data: profileData } = await supabase
               .from("profiles")
-              .select("display_name, email, avatar_url")
+              .select("display_name, email, avatar_url, tier")
               .eq("user_id", session.user.id)
               .single();
-            if (profileData) setProfile(profileData);
+            if (profileData) {
+              setProfile(profileData);
+              setTier((profileData.tier as Tier) || "free");
+            }
 
             const { data: roleData } = await supabase
               .from("user_roles")
@@ -56,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } else {
           setProfile(null);
           setUserRole(null);
+          setTier("free");
           setLoading(false);
         }
       }
@@ -76,6 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null);
     setProfile(null);
     setUserRole(null);
+    setTier("free");
   };
 
   const setRole = async (role: "rep" | "manager") => {
@@ -88,7 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, userRole, profile, signOut, setRole }}>
+    <AuthContext.Provider value={{ user, session, loading, userRole, tier, profile, signOut, setRole }}>
       {children}
     </AuthContext.Provider>
   );
