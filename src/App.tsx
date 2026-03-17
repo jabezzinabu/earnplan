@@ -24,6 +24,7 @@ import PlanBuilderPage from "./pages/PlanBuilder";
 import OfferAnalysisPage from "./pages/OfferAnalysis";
 import OfferViewPage from "./pages/OfferView";
 import MyOffersPage from "./pages/MyOffers";
+import PricingPage from "./pages/Pricing";
 
 const queryClient = new QueryClient();
 
