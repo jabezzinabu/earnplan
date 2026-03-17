@@ -1,10 +1,10 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, TrendingUp, Target, Sparkles, BarChart3, Users, Calendar, Link2, Zap, BarChart, CheckCircle2 } from "lucide-react";
+import { ArrowRight, TrendingUp, Target, Sparkles, BarChart3, Users, Calendar, Link2, Zap, BarChart, CheckCircle2, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { lovable } from "@/integrations/lovable/index";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "@/hooks/use-toast";
 
 const DEMO_DATA = {
@@ -96,6 +96,8 @@ export default function Landing() {
     }
   };
 
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
@@ -129,7 +131,7 @@ export default function Landing() {
             </button>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-2">
             <Button
               variant="ghost"
               size="sm"
@@ -147,7 +149,58 @@ export default function Landing() {
               <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           </div>
+
+          {/* Mobile menu button */}
+          <button
+            className="md:hidden p-2 text-muted-foreground hover:text-foreground"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
+
+        {/* Mobile menu */}
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t border-border/30 bg-background px-4 py-4 space-y-3">
+            <button
+              onClick={() => { navigate("/calculator"); setMobileMenuOpen(false); }}
+              className="block w-full text-left text-sm text-muted-foreground hover:text-foreground"
+            >
+              Free Calculator
+            </button>
+            <a
+              href="#for-teams"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block w-full text-left text-sm text-muted-foreground hover:text-foreground"
+            >
+              For Teams
+            </a>
+            <button
+              onClick={() => { navigate("/pricing"); setMobileMenuOpen(false); }}
+              className="block w-full text-left text-sm text-muted-foreground hover:text-foreground"
+            >
+              Pricing
+            </button>
+            <div className="pt-2 border-t border-border/30 flex flex-col gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="justify-start text-muted-foreground hover:text-foreground"
+                onClick={() => { handleGoogleSignIn(); setMobileMenuOpen(false); }}
+              >
+                Sign In
+              </Button>
+              <Button
+                size="sm"
+                className="gap-1"
+                onClick={() => { navigate("/get-started"); setMobileMenuOpen(false); }}
+              >
+                Get Started
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Button>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Hero */}
