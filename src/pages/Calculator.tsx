@@ -225,7 +225,7 @@ export default function CalculatorPage() {
               <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${showProfile ? "rotate-180" : ""}`} />
               {!showProfile && (
                 <span className="text-xs text-muted-foreground ml-auto font-mono">
-                  {segment} · {acv.toLocaleString()} ACV · {winRate}% win rate
+                  {segment} · {formatDollar(acv)} ACV · {winRate}% win rate
                 </span>
               )}
             </button>

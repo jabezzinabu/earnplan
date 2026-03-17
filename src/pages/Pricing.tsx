@@ -53,9 +53,9 @@ export default function Pricing() {
           </svg>
           <span className="text-lg font-bold" style={{ ...headingFont, color: "#0D1117" }}>EarnPlan</span>
         </Link>
-        <Link to="/" className="text-sm hover:underline" style={{ color: "#718096" }}>
+        <button onClick={() => navigate(-1)} className="text-sm hover:underline" style={{ color: "#718096" }}>
           ← Back
-        </Link>
+        </button>
       </nav>
 
       <div className="max-w-5xl mx-auto px-4 py-16">
