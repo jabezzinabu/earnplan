@@ -67,6 +67,7 @@ const integrations = [
 ];
 
 export default function SettingsPage() {
+  const navigate = useNavigate();
   const { user, profile: authProfile, userRole } = useAuth();
   const [settings, setSettings] = useState<IntegrationSettings>(loadSettings);
   const [configDialog, setConfigDialog] = useState<string | null>(null);
