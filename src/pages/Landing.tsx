@@ -351,6 +351,34 @@ export default function Landing() {
         </div>
       </Section>
 
+      {/* ───── TESTIMONIAL ───── */}
+      <Section className="py-16 px-4 sm:px-6" style={{ background: "#F5F7FA" }}>
+        <div className="max-w-3xl mx-auto fade-up">
+          <div className="rounded-2xl p-8 sm:p-10 border shadow-sm" style={{ background: "#fff", borderColor: "#EDF2F7" }}>
+            {/* Stars */}
+            <div className="flex gap-1 mb-4">
+              {[1, 2, 3, 4, 5].map((s) => (
+                <span key={s} className="text-lg" style={{ color: "hsl(175,70%,42%)" }}>★</span>
+              ))}
+            </div>
+            {/* Decorative quote mark */}
+            <span className="block text-6xl leading-none font-serif -mb-4" style={{ color: "hsl(175,70%,42%,0.3)" }}>"</span>
+            <p className="text-lg sm:text-xl italic leading-relaxed mb-6" style={{ color: "#374151" }}>
+              I used to go into every quarter hoping I'd hit my number. EarnPlan is the first tool that told me exactly what I needed to do to hit $200k — before the quarter even started.
+            </p>
+            <div className="flex items-center gap-3">
+              <div className="w-14 h-14 rounded-full overflow-hidden flex-shrink-0">
+                <img src={testimonialAvatar} alt="Marcus J." className="w-full h-full object-cover" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold" style={{ color: "#0D1117" }}>Marcus J.</p>
+                <p className="text-sm" style={{ color: "#6B7280" }}>Senior Account Executive · SaaS</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Section>
+
       {/* ───── BUILT FOR ───── */}
       <Section className="py-20 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
