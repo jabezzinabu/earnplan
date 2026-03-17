@@ -186,6 +186,15 @@ export default function Landing() {
             <p className="text-center text-xs text-muted-foreground">
               No credit card required. See your plan in 2 minutes.
             </p>
+
+            <div className="text-center pt-2">
+              <button
+                onClick={() => navigate("/offer-analysis")}
+                className="text-sm text-primary hover:text-primary/80 underline underline-offset-4 transition-colors"
+              >
+                Recruiter? Analyze an offer for your candidate →
+              </button>
+            </div>
           </div>
         </section>
 
