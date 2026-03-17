@@ -3,6 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { User, Session } from "@supabase/supabase-js";
 import type { Tier } from "@/lib/tier";
 
+const DEMO_FULL_ACCESS_EMAILS = ["jabezzinabu@gmail.com"];
+
 interface AuthContextValue {
   user: User | null;
   session: Session | null;
@@ -49,7 +51,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               .single();
             if (profileData) {
               setProfile(profileData);
-              setTier((profileData.tier as Tier) || "free");
+              const isDemoUser = DEMO_FULL_ACCESS_EMAILS.includes(session.user.email?.toLowerCase() || "");
+              setTier(isDemoUser ? "team" : ((profileData.tier as Tier) || "free"));
             }
 
             const { data: roleData } = await supabase

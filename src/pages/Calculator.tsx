@@ -1,7 +1,7 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Calculator as CalcIcon, ArrowRight, TrendingUp, ChevronDown } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Calculator as CalcIcon, ArrowRight, TrendingUp, ChevronDown, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,6 +39,8 @@ export default function CalculatorPage() {
 
   const [calculated, setCalculated] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [showResultsModal, setShowResultsModal] = useState(false);
 
   // Apply segment defaults when segment changes
   const applySegmentDefaults = (seg: Segment) => {
@@ -93,7 +95,15 @@ export default function CalculatorPage() {
     [ote, compPlan, assumptions]
   );
 
-  const handleCalculate = () => setCalculated(true);
+  const handleCalculate = () => {
+    setIsLoading(true);
+    setShowResultsModal(false);
+    setTimeout(() => {
+      setCalculated(true);
+      setIsLoading(false);
+      setShowResultsModal(true);
+    }, 1200);
+  };
 
   const parseCurrency = (val: string) => {
     const n = parseInt(val.replace(/[^0-9]/g, ""), 10);
@@ -300,13 +310,52 @@ export default function CalculatorPage() {
           </Button>
         </motion.div>
 
-        {/* Results */}
-        {calculated && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-6"
-          >
+        {/* Loading Spinner */}
+        <AnimatePresence>
+          {isLoading && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="flex flex-col items-center justify-center py-16 gap-4"
+            >
+              <Loader2 className="w-10 h-10 text-primary animate-spin" />
+              <p className="text-sm text-muted-foreground font-medium">Crunching your numbers...</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Results Modal Overlay */}
+        <AnimatePresence>
+          {showResultsModal && calculated && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-start justify-center overflow-y-auto py-8 px-4"
+              onClick={(e) => { if (e.target === e.currentTarget) setShowResultsModal(false); }}
+            >
+              <motion.div
+                initial={{ opacity: 0, y: 30, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 20, scale: 0.97 }}
+                transition={{ type: "spring", damping: 25, stiffness: 300 }}
+                className="relative w-full max-w-4xl bg-background rounded-xl shadow-2xl border border-border/40"
+              >
+                <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 border-b border-border/30 bg-background/95 backdrop-blur-sm rounded-t-xl">
+                  <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                    <TrendingUp className="w-5 h-5 text-primary" />
+                    Your Plan Results
+                  </h2>
+                  <button
+                    onClick={() => setShowResultsModal(false)}
+                    className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-secondary transition-colors"
+                  >
+                    <X className="w-4 h-4 text-muted-foreground" />
+                  </button>
+                </div>
+
+                <div className="p-5 sm:p-6 space-y-6">
             {/* Attainment Table */}
             <div className="glass-card p-5 sm:p-6 space-y-4">
               <h2 className="section-title">Income at Every Attainment Level</h2>
@@ -420,8 +469,11 @@ export default function CalculatorPage() {
                 </p>
               </motion.div>
             )}
-          </motion.div>
-        )}
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
     </div>
   );
