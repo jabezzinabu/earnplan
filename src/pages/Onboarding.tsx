@@ -36,6 +36,7 @@ export default function Onboarding() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [step, setStep] = useState(0);
+  const [mode, setMode] = useState<OnboardingMode>("planning");
   const [incomeGoal, setIncomeGoal] = useState(200_000);
   const [compPlan, setCompPlan] = useState<CommissionPlan>(() => {
     const rates = deriveCommissionRates(DEFAULT_PLAN.baseSalary, DEFAULT_PLAN.ote, DEFAULT_PLAN.annualQuota);

@@ -23,7 +23,7 @@ export default function StepPreview({ plan, compPlan, assumptions, mode }: Props
   const incomeScenarios = useMemo(() => {
     return ATTAINMENT_LEVELS.map((att) => ({
       attainment: att,
-      income: projectIncome(att, compPlan),
+      income: calculateCommission(compPlan, att).totalComp,
     }));
   }, [compPlan]);
 
