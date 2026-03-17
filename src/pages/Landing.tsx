@@ -268,9 +268,9 @@ export default function Landing() {
             <div className="fade-up">
               <h3 className="text-2xl font-bold mb-4" style={{ ...headingFont, color: "#0D1117" }}>Income-First Planning</h3>
               <p className="leading-relaxed mb-4" style={{ color: "#4A5568" }}>
-                Enter your income target, comp plan, and sales profile. EarnPlan reverse-engineers exactly what you need.
+                Stop guessing what "hitting quota" actually puts in your bank account. Enter your income goal and EarnPlan builds you a daily playbook — meetings, pipeline, deals — so you wake up knowing exactly what today is worth.
               </p>
-              <p className="font-semibold" style={{ color: "#0D1117" }}>No quota math. Just income math.</p>
+              <p className="font-semibold" style={{ color: "#0D1117" }}>Your income. Your number. Your plan.</p>
             </div>
             <div className="fade-up rounded-xl p-6 border shadow-lg" style={{ background: "#fff", borderColor: "#EDF2F7", transitionDelay: "100ms" }}>
               <p className="text-xs uppercase tracking-wider mb-3" style={{ color: "#A0AEC0" }}>Your Execution Plan</p>
