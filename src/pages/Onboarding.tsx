@@ -122,7 +122,7 @@ export default function Onboarding() {
                 <StepIncomeGoal value={incomeGoal} onChange={setIncomeGoal} />
               )}
               {step === 1 && (
-                <StepCompPlan plan={compPlan} onChange={setCompPlan} />
+                <StepCompPlan plan={compPlan} onChange={setCompPlan} mode={mode} onModeChange={setMode} />
               )}
               {step === 2 && (
                 <StepAssumptions assumptions={assumptions} onChange={setAssumptions} />
