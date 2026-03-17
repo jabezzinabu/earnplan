@@ -37,6 +37,7 @@ export default function ExecutionPlanCard({ plan, assumptions, compPlan }: Props
   ];
 
   return (
+    <>
     <Collapsible open={open} onOpenChange={setOpen}>
       <div className="glass-card p-5">
         <CollapsibleTrigger className="w-full">
