@@ -102,7 +102,14 @@ export default function Onboarding() {
   };
 
   const next = () => setStep((s) => Math.min(s + 1, STEP_COUNT - 1));
-  const prev = () => setStep((s) => Math.max(s - 1, 0));
+  const prev = () => {
+    // From preview (step 4), skip AI coach (step 3) and go back to assumptions (step 2)
+    if (step === 4) {
+      setStep(2);
+    } else {
+      setStep((s) => Math.max(s - 1, 0));
+    }
+  };
 
   const showNavButtons = step !== 3;
 
