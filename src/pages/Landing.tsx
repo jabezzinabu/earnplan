@@ -191,8 +191,8 @@ export default function Landing() {
               <div className="space-y-3 text-sm">
                 {[
                   { label: "Required Attainment", val: <CountUpValue target={131} suffix="%" /> },
-                  { label: "Meetings / Week", val: <CountUpValue target={44} decimals={1} /> },
-                  { label: "Deals / Month", val: <CountUpValue target={44} decimals={1} /> },
+                  { label: "Meetings / Week", val: <CountUpValue target={62} decimals={1} /> },
+                  { label: "Deals / Month", val: <CountUpValue target={21} decimals={1} /> },
                   { label: "Monthly Pipeline", val: <span>$<CountUpValue target={327500} /></span> },
                 ].map((r) => (
                   <div key={r.label} className="flex justify-between py-1.5" style={{ borderBottom: "1px solid #EDF2F7" }}>
@@ -268,14 +268,14 @@ export default function Landing() {
             <div className="fade-up">
               <h3 className="text-2xl font-bold mb-4" style={{ ...headingFont, color: "#0D1117" }}>Income-First Planning</h3>
               <p className="leading-relaxed mb-4" style={{ color: "#4A5568" }}>
-                Enter your income target, comp plan, and sales profile. EarnPlan reverse-engineers exactly what you need.
+                Stop guessing what "hitting quota" actually puts in your bank account. Enter your income goal and EarnPlan builds you a daily playbook — meetings, pipeline, deals — so you wake up knowing exactly what today is worth.
               </p>
-              <p className="font-semibold" style={{ color: "#0D1117" }}>No quota math. Just income math.</p>
+              <p className="font-semibold" style={{ color: "#0D1117" }}>Your income. Your number. Your plan.</p>
             </div>
             <div className="fade-up rounded-xl p-6 border shadow-lg" style={{ background: "#fff", borderColor: "#EDF2F7", transitionDelay: "100ms" }}>
               <p className="text-xs uppercase tracking-wider mb-3" style={{ color: "#A0AEC0" }}>Your Execution Plan</p>
               {[
-                { l: "Weekly Meetings", v: "4.4" }, { l: "Monthly Deals", v: "4.4" },
+                { l: "Weekly Meetings", v: "6.2" }, { l: "Monthly Deals", v: "2.1" },
                 { l: "Monthly Pipeline", v: "$327,500" }, { l: "Required Attainment", v: "131%" },
               ].map((r) => (
                 <div key={r.l} className="flex justify-between py-2 text-sm" style={{ borderBottom: "1px solid #EDF2F7" }}>
@@ -310,9 +310,9 @@ export default function Landing() {
             <div className="fade-up order-1 lg:order-2" style={{ transitionDelay: "100ms" }}>
               <h3 className="text-2xl font-bold mb-4" style={{ ...headingFont, color: "#0D1117" }}>Reality Score</h3>
               <p className="leading-relaxed mb-4" style={{ color: "#4A5568" }}>
-                EarnPlan scores your comp plan against real-world benchmarks. Know if your quota is achievable before you commit to it.
+                Find out if your comp plan is setting you up to win — or fail — before you sign the offer letter. EarnPlan benchmarks your quota, win rate, and ACV against thousands of real SaaS plans so you negotiate from data, not hope.
               </p>
-              <p className="font-semibold" style={{ color: "#0D1117" }}>Share your score with peers. LinkedIn loves this.</p>
+              <p className="font-semibold" style={{ color: "#0D1117" }}>Know your odds before you commit. Share your score on LinkedIn.</p>
             </div>
           </div>
 
@@ -321,9 +321,9 @@ export default function Landing() {
             <div className="fade-up">
               <h3 className="text-2xl font-bold mb-4" style={{ ...headingFont, color: "#0D1117" }}>Income Upside Simulator</h3>
               <p className="leading-relaxed mb-4" style={{ color: "#4A5568" }}>
-                See what small changes are actually worth in dollars.
+                What's one extra meeting a week actually worth? What if you close 5% more? EarnPlan shows you the exact dollar impact of small behavior changes — so you always know where your next raise is hiding.
               </p>
-              <p className="font-semibold" style={{ color: "#0D1117" }}>Use it in your 1:1s. Use it every time you need a reason to make one more call.</p>
+              <p className="font-semibold" style={{ color: "#0D1117" }}>Walk into every 1:1 with a dollar amount, not a feeling.</p>
             </div>
             <div className="fade-up rounded-xl p-6 border shadow-lg relative" style={{ background: "#fff", borderColor: "#EDF2F7", transitionDelay: "100ms" }}>
               {/* Simulator person avatar */}
