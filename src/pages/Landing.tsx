@@ -419,7 +419,7 @@ export default function Landing() {
                     <span className="text-sm text-muted-foreground">Reality Score</span>
                     <div className="flex items-center gap-2">
                       <span className="font-mono font-bold text-foreground">74/100</span>
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-green-500/10 text-green-600 font-medium">
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-metric-green/10 text-metric-green font-medium">
                         Solid Plan 🟢
                       </span>
                     </div>
