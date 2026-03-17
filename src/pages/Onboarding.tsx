@@ -155,7 +155,15 @@ export default function Onboarding() {
                 />
               )}
               {step === 4 && (
-                <StepPreview plan={executionPlan} compPlan={compPlan} assumptions={assumptions} mode={mode} />
+                planError ? (
+                  <div className="text-center py-8 space-y-4">
+                    <AlertTriangle className="w-10 h-10 text-accent mx-auto" />
+                    <p className="text-sm text-muted-foreground max-w-md mx-auto">{planError}</p>
+                    <Button variant="outline" onClick={() => setStep(2)}>Go Back to Assumptions</Button>
+                  </div>
+                ) : executionPlan ? (
+                  <StepPreview plan={executionPlan} compPlan={compPlan} assumptions={assumptions} mode={mode} />
+                ) : null
               )}
             </motion.div>
           </AnimatePresence>
