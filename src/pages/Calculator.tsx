@@ -465,11 +465,9 @@ export default function CalculatorPage() {
                 <p className="text-sm text-muted-foreground max-w-md mx-auto">
                   Create a free account to save your plan, run what-if scenarios, track weekly progress, and get AI-powered assumption coaching.
                 </p>
-                <Button asChild size="lg" className="gap-2">
-                  <Link to="/get-started">
+                <Button size="lg" className="gap-2" onClick={() => navigate('/get-started', { state: { compPlan, assumptions, incomeGoal: ote } })}>
                     Get Started Free
                     <ArrowRight className="w-4 h-4" />
-                  </Link>
                 </Button>
                 <p className="text-[11px] text-muted-foreground">
                   No credit card required · Set up in 2 minutes
