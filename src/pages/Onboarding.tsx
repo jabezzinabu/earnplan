@@ -163,7 +163,7 @@ export default function Onboarding() {
             ) : (
               <Button onClick={handleSave} className="gap-1">
                 <Save className="w-4 h-4" />
-                Save My Plan
+                {mode === "evaluating" ? "Save & Track" : "Save My Plan"}
               </Button>
             )}
           </div>
