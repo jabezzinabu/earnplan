@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, Save } from "lucide-react";
+import { ArrowLeft, ArrowRight, Save, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CommissionPlan, SalesAssumptions, EarnPlanProfile } from "@/types/calculator";
 import { DEFAULT_PLAN, deriveCommissionRates } from "@/lib/commission";
