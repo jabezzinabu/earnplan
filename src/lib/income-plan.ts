@@ -66,6 +66,16 @@ export function reverseEngineerPlan(
     : 0;
   const monthlyPipeline = ((compPlan.annualQuota * requiredAttainment) / 12) * assumptions.coverageMultiple;
 
+  // Sanity checks — deals can never exceed opps, meetings must be plausible
+  if (dealsRequired > oppsRequired && oppsRequired > 0) {
+    console.error('Invalid plan: deals > opps. Check win rate value:', assumptions.winRate);
+    throw new Error('Calculation error: win rate appears corrupted');
+  }
+  if (weeklyMeetings < 0 || weeklyMeetings > 500) {
+    console.error('Invalid plan: weeklyMeetings out of range:', weeklyMeetings);
+    throw new Error('Calculation error: meetings out of plausible range');
+  }
+
   return {
     incomeGoal,
     requiredAttainment,

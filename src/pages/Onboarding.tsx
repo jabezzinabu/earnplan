@@ -55,10 +55,15 @@ export default function Onboarding() {
       if (state.assumptions) setAssumptions(state.assumptions);
     }
   }, []);
-  const executionPlan = useMemo(
-    () => reverseEngineerPlan(incomeGoal, compPlan, assumptions),
-    [incomeGoal, compPlan, assumptions]
-  );
+  const executionPlan = useMemo(() => {
+    try {
+      setPlanError(null);
+      return reverseEngineerPlan(incomeGoal, compPlan, assumptions);
+    } catch (e) {
+      setPlanError("Something looks off with your assumptions — please go back and double-check your win rate and meeting conversion rate.");
+      return null;
+    }
+  }, [incomeGoal, compPlan, assumptions]);
 
   const canAdvance = () => {
     if (step === 0) return incomeGoal > 0;

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { SalesAssumptions } from "@/types/calculator";
 import { checkAssumptions, AssumptionAssessment, RealisticScenario } from "@/lib/assumption-coach";
+import { formatDollar } from "@/lib/income-plan";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, AlertTriangle, ArrowRight } from "lucide-react";
 
@@ -8,6 +9,22 @@ interface Props {
   assumptions: SalesAssumptions;
   onContinue: () => void;
   onApplyBenchmarks: (scenario: RealisticScenario) => void;
+}
+
+/** Get a human-readable display value for a flag field from actual stored assumptions */
+function getDisplayValue(field: string, assumptions: SalesAssumptions): string {
+  switch (field) {
+    case "winRate":
+      return `${Math.round(assumptions.winRate * 100)}%`;
+    case "meetingToOppRate":
+      return `${Math.round(assumptions.meetingToOppRate * 100)}%`;
+    case "acv":
+      return formatDollar(assumptions.acv);
+    case "coverageMultiple":
+      return `${assumptions.coverageMultiple}x`;
+    default:
+      return "";
+  }
 }
 
 export default function AssumptionCoach({ assumptions, onContinue, onApplyBenchmarks }: Props) {
@@ -96,7 +113,7 @@ export default function AssumptionCoach({ assumptions, onContinue, onApplyBenchm
                   >
                     <span className="text-sm text-muted-foreground">{flag.label}</span>
                     <div className="flex items-center gap-3 text-xs font-mono">
-                      <span className="text-foreground">You: {flag.repValue}</span>
+                      <span className="text-foreground">You: {getDisplayValue(flag.field, assumptions)}</span>
                       <span className="text-muted-foreground">Benchmark: {flag.benchmarkRange}</span>
                       <span className={flag.status === "high" ? "text-accent" : "text-primary"}>
                         ↑ {flag.status === "high" ? "High" : "Low"}
