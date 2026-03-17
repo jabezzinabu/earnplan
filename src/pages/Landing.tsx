@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, TrendingUp, Target, Sparkles, BarChart3, Users, Calendar, Link2, Zap, BarChart, CheckCircle2 } from "lucide-react";
+import { ArrowRight, TrendingUp, Target, Sparkles, BarChart3, Users, Calendar, Link2, Zap, BarChart, CheckCircle2, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { lovable } from "@/integrations/lovable/index";
