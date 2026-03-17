@@ -390,12 +390,26 @@ export default function Dashboard() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <ScenarioQuickView
-            compPlan={profile!.compPlan}
-            assumptions={profile!.assumptions}
-            executionPlan={savedExecutionPlan!}
-            targetEarnings={profile!.incomeGoal}
-          />
+          {isProUser(tier) ? (
+            <ScenarioQuickView
+              compPlan={profile!.compPlan}
+              assumptions={profile!.assumptions}
+              executionPlan={savedExecutionPlan!}
+              targetEarnings={profile!.incomeGoal}
+            />
+          ) : (
+            <UpgradeCTA
+              feature="Income Upside Simulator"
+              description="See how small changes to your win rate, ACV, or meeting pace compound into massive earnings shifts."
+            >
+              <ScenarioQuickView
+                compPlan={profile!.compPlan}
+                assumptions={profile!.assumptions}
+                executionPlan={savedExecutionPlan!}
+                targetEarnings={profile!.incomeGoal}
+              />
+            </UpgradeCTA>
+          )}
         </motion.div>
 
 
