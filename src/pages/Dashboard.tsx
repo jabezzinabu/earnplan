@@ -7,7 +7,7 @@ import ScenarioQuickView from "@/components/dashboard/ScenarioQuickView";
 import WeeklyInputModal from "@/components/dashboard/WeeklyInputModal";
 import EditPlanModal from "@/components/dashboard/EditPlanModal";
 import AssumptionCoach from "@/components/onboarding/AssumptionCoach";
-import RealityScoreCard from "@/components/onboarding/RealityScoreCard";
+
 import { useAuth } from "@/contexts/AuthContext";
 import {
   loadProfile,
