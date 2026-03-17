@@ -34,12 +34,9 @@ const managerLinks = [
   { to: "/scenarios", label: "Scenarios", icon: Layers },
 ];
 
-import { Briefcase } from "lucide-react";
-
 const secondaryLinks = [
   { to: "/calculator", label: "Calculator", icon: Calculator },
   { to: "/commission", label: "Commission", icon: DollarSign },
-  { to: "/offer-analysis", label: "Offer Analysis", icon: Briefcase },
   { to: "/presets", label: "Presets", icon: SlidersHorizontal },
 ];
 

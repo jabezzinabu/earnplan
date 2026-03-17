@@ -72,6 +72,7 @@ export default {
           amber: "hsl(var(--metric-amber))",
           purple: "hsl(var(--metric-purple))",
         },
+        "surface-elevated": "hsl(var(--surface-elevated))",
       },
       borderRadius: {
         lg: "var(--radius)",
