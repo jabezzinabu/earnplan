@@ -9,6 +9,8 @@ import EditPlanModal from "@/components/dashboard/EditPlanModal";
 import AssumptionCoach from "@/components/onboarding/AssumptionCoach";
 
 import { useAuth } from "@/contexts/AuthContext";
+import { isProUser } from "@/lib/tier";
+import UpgradeCTA from "@/components/ui/UpgradeCTA";
 import {
   loadProfile,
   loadWeeklyData,
@@ -47,7 +49,7 @@ import { DashboardHeaderSkeleton, ExecutionCardSkeleton } from "@/components/ui/
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, tier } = useAuth();
   const [profile, setProfile] = useState<EarnPlanProfile | null>(null);
   const [weeklyData, setWeeklyData] = useState<WeeklyPerformance[]>([]);
   const [loading, setLoading] = useState(true);
@@ -388,12 +390,26 @@ export default function Dashboard() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <ScenarioQuickView
-            compPlan={profile!.compPlan}
-            assumptions={profile!.assumptions}
-            executionPlan={savedExecutionPlan!}
-            targetEarnings={profile!.incomeGoal}
-          />
+          {isProUser(tier) ? (
+            <ScenarioQuickView
+              compPlan={profile!.compPlan}
+              assumptions={profile!.assumptions}
+              executionPlan={savedExecutionPlan!}
+              targetEarnings={profile!.incomeGoal}
+            />
+          ) : (
+            <UpgradeCTA
+              feature="Income Upside Simulator"
+              description="See how small changes to your win rate, ACV, or meeting pace compound into massive earnings shifts."
+            >
+              <ScenarioQuickView
+                compPlan={profile!.compPlan}
+                assumptions={profile!.assumptions}
+                executionPlan={savedExecutionPlan!}
+                targetEarnings={profile!.incomeGoal}
+              />
+            </UpgradeCTA>
+          )}
         </motion.div>
 
 
