@@ -310,9 +310,9 @@ export default function Landing() {
             <div className="fade-up order-1 lg:order-2" style={{ transitionDelay: "100ms" }}>
               <h3 className="text-2xl font-bold mb-4" style={{ ...headingFont, color: "#0D1117" }}>Reality Score</h3>
               <p className="leading-relaxed mb-4" style={{ color: "#4A5568" }}>
-                EarnPlan scores your comp plan against real-world benchmarks. Know if your quota is achievable before you commit to it.
+                Find out if your comp plan is setting you up to win — or fail — before you sign the offer letter. EarnPlan benchmarks your quota, win rate, and ACV against thousands of real SaaS plans so you negotiate from data, not hope.
               </p>
-              <p className="font-semibold" style={{ color: "#0D1117" }}>Share your score with peers. LinkedIn loves this.</p>
+              <p className="font-semibold" style={{ color: "#0D1117" }}>Know your odds before you commit. Share your score on LinkedIn.</p>
             </div>
           </div>
 
