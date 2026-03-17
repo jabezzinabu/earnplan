@@ -1,13 +1,15 @@
-import { ExecutionPlan, SalesAssumptions } from "@/types/calculator";
+import { ExecutionPlan, SalesAssumptions, CommissionPlan } from "@/types/calculator";
 import { formatDollar } from "@/lib/income-plan";
 import { Target, ChevronDown } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useState } from "react";
+import RealityScoreModal from "./RealityScoreModal";
 
 interface Props {
   plan: ExecutionPlan;
   assumptions?: SalesAssumptions;
+  compPlan?: CommissionPlan;
 }
 
 export default function ExecutionPlanCard({ plan, assumptions }: Props) {
