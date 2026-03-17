@@ -20,6 +20,7 @@ import CommissionPage from "./pages/Commission";
 import SettingsPage from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 import ScorePage from "./pages/ScorePage";
+import PlanBuilderPage from "./pages/PlanBuilder";
 
 const queryClient = new QueryClient();
 
@@ -46,6 +47,7 @@ const App = () => (
               />
               <Route path="/plan/:token" element={<SharedPlan />} />
               <Route path="/calculator" element={<CalculatorPage />} />
+              <Route path="/plan-builder" element={<PlanBuilderPage />} />
               <Route path="/old-calculator" element={<Index />} />
               <Route path="/scenarios" element={<ScenariosPage />} />
               <Route path="/commission" element={<CommissionPage />} />
