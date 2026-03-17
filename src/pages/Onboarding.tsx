@@ -34,6 +34,7 @@ const defaultAssumptions: SalesAssumptions = {
 
 export default function Onboarding() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuth();
   const [step, setStep] = useState(0);
   const [mode, setMode] = useState<OnboardingMode>("planning");
@@ -43,7 +44,17 @@ export default function Onboarding() {
     return { ...DEFAULT_PLAN, simpleRate: rates.simpleRate, tiers: rates.tiers };
   });
   const [assumptions, setAssumptions] = useState<SalesAssumptions>(defaultAssumptions);
+  const [planError, setPlanError] = useState<string | null>(null);
 
+  // Pre-populate from calculator passthrough
+  useEffect(() => {
+    const state = location.state as any;
+    if (state) {
+      if (state.incomeGoal) setIncomeGoal(state.incomeGoal);
+      if (state.compPlan) setCompPlan(state.compPlan);
+      if (state.assumptions) setAssumptions(state.assumptions);
+    }
+  }, []);
   const executionPlan = useMemo(
     () => reverseEngineerPlan(incomeGoal, compPlan, assumptions),
     [incomeGoal, compPlan, assumptions]
