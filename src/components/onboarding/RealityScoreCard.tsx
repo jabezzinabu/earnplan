@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Share2, Loader2 } from "lucide-react";
+import { Share2, Loader2, Check, Info, AlertTriangle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CommissionPlan, SalesAssumptions } from "@/types/calculator";
-import { calculateRealityScore, RealityScoreResult } from "@/lib/reality-score";
+import { calculateRealityScore, RealityScoreResult, RealitySubScore } from "@/lib/reality-score";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
@@ -23,13 +23,30 @@ function scoreLabelColor(label: string): string {
   }
 }
 
-function SubScoreBar({ label, score, max, delay }: { label: string; score: number; max: number; delay: number }) {
-  const pct = max > 0 ? (score / max) * 100 : 0;
+function ContextIcon({ icon }: { icon: RealitySubScore["contextIcon"] }) {
+  switch (icon) {
+    case "check": return <Check className="w-3 h-3 text-green-400 shrink-0" />;
+    case "info": return <Info className="w-3 h-3 text-primary shrink-0" />;
+    case "warn": return <AlertTriangle className="w-3 h-3 text-orange-400 shrink-0" />;
+    case "cross": return <X className="w-3 h-3 text-destructive shrink-0" />;
+  }
+}
+
+function SubScoreBar({ sub, delay }: { sub: RealitySubScore; delay: number }) {
+  const pct = sub.max > 0 ? (sub.score / sub.max) * 100 : 0;
+  const isMax = sub.score === sub.max;
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       <div className="flex items-center justify-between text-xs">
-        <span className="text-muted-foreground">{label}</span>
-        <span className="font-mono text-foreground">{score}/{max}</span>
+        <span className="text-muted-foreground">{sub.label}</span>
+        <div className="flex items-center gap-1.5">
+          <span className="font-mono text-foreground">{sub.score}/{sub.max}</span>
+          {isMax && (
+            <span className="text-[10px] font-semibold uppercase tracking-wider bg-primary/20 text-primary px-1.5 py-0.5 rounded-full leading-none">
+              MAX
+            </span>
+          )}
+        </div>
       </div>
       <div className="h-2 rounded-full bg-secondary overflow-hidden">
         <motion.div
@@ -38,6 +55,10 @@ function SubScoreBar({ label, score, max, delay }: { label: string; score: numbe
           animate={{ width: `${pct}%` }}
           transition={{ duration: 0.6, delay, ease: "easeOut" }}
         />
+      </div>
+      <div className="flex items-center gap-1.5 mt-0.5">
+        <ContextIcon icon={sub.contextIcon} />
+        <span className="text-[11px] text-muted-foreground leading-tight">{sub.contextLabel}</span>
       </div>
     </div>
   );
@@ -98,24 +119,20 @@ export default function RealityScoreCard({ compPlan, assumptions }: Props) {
         </p>
       </div>
 
-      <div className="space-y-3">
-        <SubScoreBar label={subs.quotaDifficulty.label} score={subs.quotaDifficulty.score} max={subs.quotaDifficulty.max} delay={0.3} />
-        <SubScoreBar label={subs.activityFeasibility.label} score={subs.activityFeasibility.score} max={subs.activityFeasibility.max} delay={0.5} />
-        <SubScoreBar label={subs.winRateRealism.label} score={subs.winRateRealism.score} max={subs.winRateRealism.max} delay={0.7} />
+      <div className="space-y-4">
+        <SubScoreBar sub={subs.quotaDifficulty} delay={0.3} />
+        <SubScoreBar sub={subs.activityFeasibility} delay={0.5} />
+        <SubScoreBar sub={subs.winRateRealism} delay={0.7} />
       </div>
 
-      {result.summaryBullets.length > 0 && (
-        <div className="border-t border-border/40 pt-3">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-            What this means
-          </p>
-          {result.summaryBullets.map((bullet, i) => (
-            <p key={i} className="text-sm text-muted-foreground leading-relaxed">
-              {bullet}
-            </p>
-          ))}
-        </div>
-      )}
+      <div className="border-t border-border/40 pt-3">
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+          What this means
+        </p>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          {result.summaryParagraph}
+        </p>
+      </div>
 
       <Button
         variant="outline"

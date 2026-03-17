@@ -1,18 +1,21 @@
-import { ExecutionPlan, SalesAssumptions } from "@/types/calculator";
+import { ExecutionPlan, SalesAssumptions, CommissionPlan } from "@/types/calculator";
 import { formatDollar } from "@/lib/income-plan";
 import { Target, ChevronDown } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useState } from "react";
+import RealityScoreModal from "./RealityScoreModal";
 
 interface Props {
   plan: ExecutionPlan;
   assumptions?: SalesAssumptions;
+  compPlan?: CommissionPlan;
 }
 
-export default function ExecutionPlanCard({ plan, assumptions }: Props) {
+export default function ExecutionPlanCard({ plan, assumptions, compPlan }: Props) {
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(!isMobile);
+  const [showScore, setShowScore] = useState(false);
 
   const monthlyDeals = plan.dealsRequired / 12;
   const monthlyOpps = plan.oppsRequired / 12;
@@ -34,6 +37,7 @@ export default function ExecutionPlanCard({ plan, assumptions }: Props) {
   ];
 
   return (
+    <>
     <Collapsible open={open} onOpenChange={setOpen}>
       <div className="glass-card p-5">
         <CollapsibleTrigger className="w-full">
@@ -47,6 +51,14 @@ export default function ExecutionPlanCard({ plan, assumptions }: Props) {
                 <span className="text-xs font-mono text-muted-foreground">
                   Required: {Math.round(plan.requiredAttainment * 100)}% of quota
                 </span>
+              )}
+              {compPlan && assumptions && (
+                <button
+                  onClick={(e) => { e.stopPropagation(); setShowScore(true); }}
+                  className="text-xs text-primary hover:text-primary/80 transition-colors font-medium whitespace-nowrap"
+                >
+                  View Reality Score →
+                </button>
               )}
               <ChevronDown
                 className={`w-4 h-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
@@ -91,5 +103,16 @@ export default function ExecutionPlanCard({ plan, assumptions }: Props) {
         </CollapsibleContent>
       </div>
     </Collapsible>
+
+      {compPlan && assumptions && (
+        <RealityScoreModal
+          open={showScore}
+          onOpenChange={setShowScore}
+          compPlan={compPlan}
+          assumptions={assumptions}
+        />
+      )}
+    </>
   );
 }
+
