@@ -396,14 +396,6 @@ export default function Dashboard() {
           />
         </motion.div>
 
-        {/* Reality Score Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.12 }}
-        >
-          <RealityScoreCard compPlan={profile!.compPlan} assumptions={profile!.assumptions} />
-        </motion.div>
 
         {/* Execution Plan — Secondary, collapsible */}
         <motion.div
