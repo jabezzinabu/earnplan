@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Download, Settings2, User, Plug, CalendarSync } from "lucide-react";
+import EmailPreferences from "@/components/settings/EmailPreferences";
 import { loadProfile, loadWeeklyData } from "@/lib/income-plan";
 import { loadProfileFromSupabase, loadWeeklyFromSupabase } from "@/lib/supabase-data";
 import { exportPlanCSV, exportWeeklyCSV } from "@/lib/csv-export";
