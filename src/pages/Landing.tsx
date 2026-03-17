@@ -567,20 +567,3 @@ export default function Landing() {
     </div>
   );
 }
-      {/* Footer */}
-      <footer className="border-t border-border/20 py-8 px-4">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-primary/20 flex items-center justify-center">
-              <TrendingUp className="w-3 h-3 text-primary" />
-            </div>
-            <span className="text-sm font-semibold text-foreground">EarnPlan</span>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} EarnPlan. Built for sales professionals.
-          </p>
-        </div>
-      </footer>
-    </div>
-  );
-}
