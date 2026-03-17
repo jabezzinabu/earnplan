@@ -191,8 +191,8 @@ export default function Landing() {
               <div className="space-y-3 text-sm">
                 {[
                   { label: "Required Attainment", val: <CountUpValue target={131} suffix="%" /> },
-                  { label: "Meetings / Week", val: <CountUpValue target={62} decimals={1} /> },
-                  { label: "Deals / Month", val: <CountUpValue target={21} decimals={1} /> },
+                  { label: "Meetings / Week", val: <CountUpValue target={91} decimals={1} /> },
+                  { label: "Deals / Month", val: <CountUpValue target={108} decimals={1} /> },
                   { label: "Monthly Pipeline", val: <span>$<CountUpValue target={327500} /></span> },
                 ].map((r) => (
                   <div key={r.label} className="flex justify-between py-1.5" style={{ borderBottom: "1px solid #EDF2F7" }}>
