@@ -9,6 +9,8 @@ import EditPlanModal from "@/components/dashboard/EditPlanModal";
 import AssumptionCoach from "@/components/onboarding/AssumptionCoach";
 
 import { useAuth } from "@/contexts/AuthContext";
+import { isProUser } from "@/lib/tier";
+import UpgradeCTA from "@/components/ui/UpgradeCTA";
 import {
   loadProfile,
   loadWeeklyData,
