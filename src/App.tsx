@@ -56,6 +56,8 @@ const App = () => (
               <Route path="/presets" element={<PresetsPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/score/:id" element={<ScorePage />} />
+              <Route path="/offer-analysis" element={<OfferAnalysisPage />} />
+              <Route path="/offer/:id" element={<OfferViewPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
