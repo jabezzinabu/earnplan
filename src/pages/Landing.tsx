@@ -143,13 +143,13 @@ export default function Landing() {
               >
                 Check My Comp Plan Free →
               </button>
-              <a
-                href="#how-it-works"
+              <button
+                onClick={() => document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" })}
                 className="px-6 py-3 rounded-lg font-semibold border transition hover:bg-gray-50"
                 style={{ borderColor: "#E2E8F0", color: "#0D1117" }}
               >
                 See How It Works ↓
-              </a>
+              </button>
             </div>
             <p className="text-sm" style={{ color: "#718096" }}>
               ● Free forever · No credit card · Results in 60 seconds
@@ -470,9 +470,9 @@ export default function Landing() {
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 fade-up">
-            <PricingCard name="Free" price="$0" priceDetail="Free forever" features={FREE_FEATURES} cta="Get Started Free →" onCta={() => navigate("/get-started")} />
-            <PricingCard name="Pro" price="$15" priceDetail="Per rep / month" features={PRO_FEATURES} cta="Join Waitlist — Pro" onCta={() => openWaitlist("pro")} highlighted badge="Most Popular" />
-            <PricingCard name="Team" price="$79" priceDetail="Up to 5 reps · $149 for 15" features={TEAM_FEATURES} cta="Join Waitlist — Team" onCta={() => openWaitlist("team")} />
+            <PricingCard name="Free" price="$0" priceDetail="Free forever" features={FREE_FEATURES} cta="Get Started Free →" onCta={() => navigate("/get-started")} light />
+            <PricingCard name="Pro" price="$15" priceDetail="Per rep / month" features={PRO_FEATURES} cta="Join Waitlist — Pro" onCta={() => openWaitlist("pro")} highlighted badge="Most Popular" light />
+            <PricingCard name="Team" price="$79" priceDetail="Up to 5 reps · $149 for 15" features={TEAM_FEATURES} cta="Join Waitlist — Team" onCta={() => openWaitlist("team")} light />
           </div>
         </div>
       </Section>
