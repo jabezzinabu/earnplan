@@ -73,6 +73,10 @@ export default function Onboarding() {
   };
 
   const handleSave = async () => {
+    if (!executionPlan) {
+      toast({ title: "Cannot save", description: planError || "Calculation error. Please check your assumptions.", variant: "destructive" });
+      return;
+    }
     const profile: EarnPlanProfile = { incomeGoal, compPlan, assumptions };
     saveProfile(profile);
 
