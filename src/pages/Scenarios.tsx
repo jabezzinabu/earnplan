@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { Trash2, Copy, ArrowRight, Layers } from "lucide-react";
+import { Trash2, Copy, ArrowRight, ArrowLeft, Layers } from "lucide-react";
 import { toast } from "sonner";
 
 export default function ScenariosPage() {
