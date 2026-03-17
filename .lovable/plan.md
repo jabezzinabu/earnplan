@@ -1,62 +1,112 @@
 
+## Commission Calculator -- New Page
 
-# Landing Page: Add Humans + Compress Features
+Add a dedicated **Commission** page (`/commission`) that lets Rev Ops users model compensation plans and project earnings at different attainment levels. It reuses the existing calculator inputs/scenarios and adds commission-specific configuration.
 
-## Change 1: AI-Generated Images
+---
 
-Generate 3 images using Lovable's built-in image generation (edge function calling the AI gateway), then store them in the project's public storage or embed as base64/uploaded assets.
+### What the User Sees
 
-**Approach**: Use the `google/gemini-3-pro-image-preview` model via an edge function to generate each image, upload results to storage, and reference them by URL in the landing page.
+**Commission Page Layout:**
+- **Left panel: Comp Plan Builder** -- configure the commission structure
+- **Right panel: Earnings Projections** -- see projected earnings at multiple attainment levels with charts
 
-- **Image 1 (Hero)**: Sales professional at desk — placed right side of hero behind the mockup card on desktop, full-width between CTAs and social proof on mobile
-- **Image 2 (Testimonial avatar)**: Hispanic woman headshot — 56px circular avatar in testimonial section
-- **Image 3 (Simulator feature)**: South Asian sales pro at standing desk — 96px circular in top-right of Income Upside Simulator card
+**Comp Plan Builder inputs:**
+- Base Salary (annual, USD)
+- OTE (On-Target Earnings) -- auto-calculates variable component = OTE - Base
+- Commission Model toggle: **Simple %** or **Tiered Accelerators**
+- **Simple % mode:** Single commission rate (e.g., 10% of closed revenue)
+- **Tiered mode:** Editable tier table:
+  | Attainment Range | Commission Rate |
+  |-----------------|-----------------|
+  | 0% - 100%       | 8%              |
+  | 100% - 125%     | 12%             |
+  | 125%+           | 16%             |
+  - "Add Tier" button to add more rows
+- Quota and ACV pulled from the calculator (or overridable here)
+- Attainment slider from 50% to 200% to scrub projections in real-time
 
-**Styling**: rounded-2xl for hero image, rounded-full for avatars, 8% teal overlay via a pseudo-element or inline gradient overlay.
+**Earnings Projection panel:**
+- **Summary cards:** Total Comp (base + variable), Variable Earnings, Effective Rate, W2 Earnings
+- **Attainment comparison table:** Show projected earnings side-by-side at 75%, 100%, 125%, 150%, 175% attainment
+- **Earnings curve chart:** A line/area chart (using Recharts, already installed) showing total comp vs. attainment %, with the accelerator "kink points" visible for tiered plans
+- **Model comparison mode:** Toggle to overlay Simple vs. Tiered on the same chart to compare plans
+- Formulas shown as helper text (same pattern as calculator outputs)
 
-## Change 2: Testimonial Section
+**Nav update:** Add "Commission" as 4th nav item with a DollarSign icon.
 
-Insert a new section between the Income Upside Simulator (end of Solution section ~line 328) and the Built For tabs (line 332).
+---
 
-**Content**:
-- Full-width light gray (#F5F7FA) band
-- White card with 24px padding, subtle border, rounded corners
-- Teal 64px decorative open quote mark
-- 5 teal stars above quote
-- Quote text in italic 20px #374151
-- Avatar (Image 2) + "Marcus J." + "Senior Account Executive · SaaS"
+### Technical Details
 
-## Change 3: Compress Feature Sections
+**New types** (`src/types/calculator.ts`):
 
-Trim the three feature text blocks in the Solution section:
+```
+interface CommissionTier {
+  minAttainment: number;  // e.g., 0
+  maxAttainment: number;  // e.g., 1.0 (or Infinity for uncapped)
+  rate: number;           // e.g., 0.08
+}
 
-**Feature 1 (Income-First Planning, lines 252-257)**: Remove "deals, meetings, pipeline, win rate — all the way down to what today looks like." Keep first sentence + "No quota math. Just income math."
+interface CommissionPlan {
+  baseSalary: number;
+  ote: number;
+  model: "simple" | "tiered";
+  simpleRate: number;
+  tiers: CommissionTier[];
+  annualQuota: number;
+  acv: number;
+}
 
-**Feature 2 (Reality Score, lines 294-298)**: Remove second paragraph about "See if your quota is realistic..." Keep first sentence + "Share your score with peers."
+interface CommissionProjection {
+  attainment: number;
+  revenue: number;
+  variableComp: number;
+  totalComp: number;
+  effectiveRate: number;
+}
+```
 
-**Feature 3 (Income Upside Simulator, lines 304-309)**: Remove opening questions paragraph. Keep "See what small changes are actually worth in dollars." + "Use it in your 1:1s..." Also add Image 3 as a 96px circular photo in the top-right of the mockup card.
+**New files to create:**
+- `src/lib/commission.ts` -- Pure calculation functions:
+  - `calculateCommission(plan, attainment)` returns `CommissionProjection`
+  - `projectEarningsCurve(plan, steps)` returns array of projections from 0-200%
+  - `comparePlans(planA, planB, steps)` returns side-by-side projections
+- `src/components/commission/CompPlanBuilder.tsx` -- Left panel: inputs for base, OTE, model selection, tier editor
+- `src/components/commission/EarningsProjection.tsx` -- Right panel: summary cards, comparison table, Recharts earnings curve
+- `src/components/commission/TierEditor.tsx` -- Editable table for tier ranges and rates
+- `src/components/commission/EarningsCurveChart.tsx` -- Recharts AreaChart showing comp vs. attainment
+- `src/pages/Commission.tsx` -- Page wrapper using AppLayout, same grid pattern as Index
 
-## Implementation Steps
+**Files to modify:**
+- `src/types/calculator.ts` -- Add commission types
+- `src/components/layout/NavBar.tsx` -- Add Commission nav link
+- `src/App.tsx` -- Add `/commission` route
 
-1. **Create an edge function** `generate-images` that calls the AI gateway to generate 3 images, uploads them to a `landing-images` storage bucket, and returns public URLs
-2. **Create the storage bucket** via migration (or use existing public bucket)
-3. **Actually**: Since edge function image generation adds complexity and the images are static marketing assets, a simpler approach is to generate them at build time and store in `public/`. I'll create a one-time edge function to generate + store the images, then hardcode the URLs in Landing.tsx.
+**Commission math (simple mode):**
+```
+variableComp = annualQuota * attainment * simpleRate
+totalComp = baseSalary + variableComp
+```
 
-**Revised approach**: Generate images via the edge function, store in Lovable Cloud storage bucket `public-assets`, reference URLs in the landing page. The edge function can be called once to populate the images.
+**Commission math (tiered mode):**
+```
+For each tier:
+  revenueInTier = quota * (min(attainment, tier.max) - tier.min)
+  tierComp = revenueInTier * tier.rate
+variableComp = sum of all tierComps
+totalComp = baseSalary + variableComp
+```
 
-## Files to Modify
+**Data persistence:** Commission plans saved to localStorage alongside scenarios (same pattern as existing scenario storage). A plan can optionally be linked to a scenario by ID.
 
-| File | Action |
-|------|--------|
-| `src/pages/Landing.tsx` | Modify — add images, testimonial section, compress features |
-| `supabase/functions/generate-landing-images/index.ts` | Create — one-time image generation function |
-| DB migration | Create `public-assets` storage bucket |
+**Chart:** Uses Recharts `AreaChart` with attainment % on x-axis and total comp on y-axis. In comparison mode, two `Area` layers are rendered (one per model) with different colors.
 
-## Technical Details
+---
 
-- Hero image: positioned with `absolute`/`relative` behind the mockup card, with `z-index` layering
-- Teal overlay: `mix-blend-mode` or a semi-transparent teal gradient overlay div
-- Testimonial: standalone `<Section>` component between solution and built-for
-- Mobile responsiveness: hero image switches from beside-card to between-CTAs-and-social-proof using responsive classes (`hidden lg:block` / `lg:hidden`)
-- Image generation uses `google/gemini-3-pro-image-preview` model for highest quality
-
+### Default Values
+- Base Salary: $75,000
+- OTE: $150,000
+- Simple Rate: 10%
+- Default Tiers: 0-100% at 8%, 100-125% at 12%, 125%+ at 16%
+- Quota: pulled from calculator default ($1M for Mid-Market)

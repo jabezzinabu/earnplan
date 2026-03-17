@@ -3,6 +3,9 @@ import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import PricingCard from "@/components/ui/PricingCard";
 import WaitlistModal from "@/components/ui/WaitlistModal";
+import heroPerson from "@/assets/hero-person.jpg";
+import testimonialAvatar from "@/assets/testimonial-avatar.jpg";
+import simulatorPerson from "@/assets/simulator-person.jpg";
 
 /* ─── scroll-reveal hook ─── */
 function useScrollReveal() {
@@ -156,10 +159,24 @@ export default function Landing() {
             </p>
           </div>
 
-          {/* Animated mockup card */}
-          <div className="lg:col-span-2 fade-up" style={{ transitionDelay: "200ms" }}>
+          {/* Hero image + mockup card */}
+          <div className="lg:col-span-2 fade-up relative" style={{ transitionDelay: "200ms" }}>
+            {/* Person image - behind card on desktop */}
+            <div className="hidden lg:block absolute -left-8 -top-4 bottom-0 w-[85%] z-0">
+              <div className="relative w-full h-full rounded-2xl overflow-hidden">
+                <img src={heroPerson} alt="Sales professional planning income" className="w-full h-full object-cover" />
+                <div className="absolute inset-0" style={{ background: "hsla(175,70%,42%,0.08)" }} />
+              </div>
+            </div>
+            {/* Mobile: full-width person image */}
+            <div className="lg:hidden mb-6">
+              <div className="relative rounded-2xl overflow-hidden aspect-[3/4] max-w-xs mx-auto">
+                <img src={heroPerson} alt="Sales professional planning income" className="w-full h-full object-cover" />
+                <div className="absolute inset-0" style={{ background: "hsla(175,70%,42%,0.08)" }} />
+              </div>
+            </div>
             <div
-              className="rounded-2xl p-6 shadow-2xl border"
+              className="rounded-2xl p-6 shadow-2xl border relative z-10"
               style={{
                 background: "#fff",
                 borderColor: "hsl(175,70%,42%,0.3)",
@@ -251,7 +268,7 @@ export default function Landing() {
             <div className="fade-up">
               <h3 className="text-2xl font-bold mb-4" style={{ ...headingFont, color: "#0D1117" }}>Income-First Planning</h3>
               <p className="leading-relaxed mb-4" style={{ color: "#4A5568" }}>
-                Enter your income target, comp plan, and sales profile. EarnPlan reverse-engineers exactly what you need: deals, meetings, pipeline, win rate — all the way down to what today looks like.
+                Enter your income target, comp plan, and sales profile. EarnPlan reverse-engineers exactly what you need.
               </p>
               <p className="font-semibold" style={{ color: "#0D1117" }}>No quota math. Just income math.</p>
             </div>
@@ -293,7 +310,7 @@ export default function Landing() {
             <div className="fade-up order-1 lg:order-2" style={{ transitionDelay: "100ms" }}>
               <h3 className="text-2xl font-bold mb-4" style={{ ...headingFont, color: "#0D1117" }}>Reality Score</h3>
               <p className="leading-relaxed mb-4" style={{ color: "#4A5568" }}>
-                EarnPlan scores your comp plan against real-world benchmarks for your segment and industry. See if your quota is realistic, whether your win rate is above or below benchmark, and what you'd need to do to improve your score.
+                EarnPlan scores your comp plan against real-world benchmarks. Know if your quota is achievable before you commit to it.
               </p>
               <p className="font-semibold" style={{ color: "#0D1117" }}>Share your score with peers. LinkedIn loves this.</p>
             </div>
@@ -304,11 +321,16 @@ export default function Landing() {
             <div className="fade-up">
               <h3 className="text-2xl font-bold mb-4" style={{ ...headingFont, color: "#0D1117" }}>Income Upside Simulator</h3>
               <p className="leading-relaxed mb-4" style={{ color: "#4A5568" }}>
-                +1 meeting per week: what does that earn you? What if your win rate improved by 5%? What if your ACV grew by $5k? EarnPlan calculates the income impact instantly.
+                See what small changes are actually worth in dollars.
               </p>
               <p className="font-semibold" style={{ color: "#0D1117" }}>Use it in your 1:1s. Use it every time you need a reason to make one more call.</p>
             </div>
-            <div className="fade-up rounded-xl p-6 border shadow-lg" style={{ background: "#fff", borderColor: "#EDF2F7", transitionDelay: "100ms" }}>
+            <div className="fade-up rounded-xl p-6 border shadow-lg relative" style={{ background: "#fff", borderColor: "#EDF2F7", transitionDelay: "100ms" }}>
+              {/* Simulator person avatar */}
+              <div className="absolute -top-4 -right-4 w-24 h-24 rounded-full overflow-hidden shadow-lg border-4 z-10" style={{ borderColor: "#fff" }}>
+                <img src={simulatorPerson} alt="Sales professional" className="w-full h-full object-cover" />
+                <div className="absolute inset-0 rounded-full" style={{ background: "hsla(175,70%,42%,0.08)" }} />
+              </div>
               <p className="text-xs uppercase tracking-wider mb-3" style={{ color: "#A0AEC0" }}>Income Impact</p>
               {[
                 { l: "+1 meeting/week", v: "+$19,000", total: "$219,000", color: "#38A169" },
@@ -324,6 +346,34 @@ export default function Landing() {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      {/* ───── TESTIMONIAL ───── */}
+      <Section className="py-16 px-4 sm:px-6" style={{ background: "#F5F7FA" }}>
+        <div className="max-w-3xl mx-auto fade-up">
+          <div className="rounded-2xl p-8 sm:p-10 border shadow-sm" style={{ background: "#fff", borderColor: "#EDF2F7" }}>
+            {/* Stars */}
+            <div className="flex gap-1 mb-4">
+              {[1, 2, 3, 4, 5].map((s) => (
+                <span key={s} className="text-lg" style={{ color: "hsl(175,70%,42%)" }}>★</span>
+              ))}
+            </div>
+            {/* Decorative quote mark */}
+            <span className="block text-6xl leading-none font-serif -mb-4" style={{ color: "hsl(175,70%,42%,0.3)" }}>"</span>
+            <p className="text-lg sm:text-xl italic leading-relaxed mb-6" style={{ color: "#374151" }}>
+              I used to go into every quarter hoping I'd hit my number. EarnPlan is the first tool that told me exactly what I needed to do to hit $200k — before the quarter even started.
+            </p>
+            <div className="flex items-center gap-3">
+              <div className="w-14 h-14 rounded-full overflow-hidden flex-shrink-0">
+                <img src={testimonialAvatar} alt="Marcus J." className="w-full h-full object-cover" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold" style={{ color: "#0D1117" }}>Marcus J.</p>
+                <p className="text-sm" style={{ color: "#6B7280" }}>Senior Account Executive · SaaS</p>
+              </div>
             </div>
           </div>
         </div>
