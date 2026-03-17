@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Download, Settings2, User, Plug, CalendarSync } from "lucide-react";
+import EmailPreferences from "@/components/settings/EmailPreferences";
 import { loadProfile, loadWeeklyData } from "@/lib/income-plan";
 import { loadProfileFromSupabase, loadWeeklyFromSupabase } from "@/lib/supabase-data";
 import { exportPlanCSV, exportWeeklyCSV } from "@/lib/csv-export";
@@ -190,6 +191,11 @@ export default function SettingsPage() {
               ))}
             </CardContent>
           </Card>
+        </motion.div>
+
+        {/* Email Preferences */}
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }}>
+          <EmailPreferences />
         </motion.div>
 
         {/* Data Export */}
