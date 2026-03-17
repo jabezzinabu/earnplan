@@ -59,6 +59,7 @@ const App = () => (
               <Route path="/score/:id" element={<ScorePage />} />
               <Route path="/offer-analysis" element={<OfferAnalysisPage />} />
               <Route path="/offer/:id" element={<OfferViewPage />} />
+              <Route path="/my-offers" element={<MyOffersPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>

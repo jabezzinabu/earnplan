@@ -11,6 +11,7 @@ import {
   LogOut,
   LogIn,
   Settings,
+  Briefcase,
 } from "lucide-react";
 import {
   DropdownMenu,
