@@ -51,7 +51,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               .single();
             if (profileData) {
               setProfile(profileData);
-              setTier((profileData.tier as Tier) || "free");
+              const isDemoUser = DEMO_FULL_ACCESS_EMAILS.includes(session.user.email?.toLowerCase() || "");
+              setTier(isDemoUser ? "team" : ((profileData.tier as Tier) || "free"));
             }
 
             const { data: roleData } = await supabase
