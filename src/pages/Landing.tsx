@@ -402,10 +402,10 @@ export default function Landing() {
               </p>
               <div className="flex items-center gap-3">
                 <div className="w-14 h-14 rounded-full overflow-hidden flex-shrink-0">
-                  <img src={testimonialAvatar} alt="Marcus J." className="w-full h-full object-cover" />
+                  <img src={testimonialAvatar} alt="Nicole J." className="w-full h-full object-cover" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold" style={{ color: "#0D1117" }}>Marcus J.</p>
+                  <p className="text-sm font-semibold" style={{ color: "#0D1117" }}>Nicole J.</p>
                   <p className="text-sm" style={{ color: "#6B7280" }}>Senior Account Executive · SaaS</p>
                 </div>
               </div>
