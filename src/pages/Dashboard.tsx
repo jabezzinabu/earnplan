@@ -49,7 +49,7 @@ import { DashboardHeaderSkeleton, ExecutionCardSkeleton } from "@/components/ui/
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, tier } = useAuth();
   const [profile, setProfile] = useState<EarnPlanProfile | null>(null);
   const [weeklyData, setWeeklyData] = useState<WeeklyPerformance[]>([]);
   const [loading, setLoading] = useState(true);
