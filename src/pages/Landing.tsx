@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, ReactNode } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { lovable } from "@/integrations/lovable/index";
 import PricingCard from "@/components/ui/PricingCard";
 import WaitlistModal from "@/components/ui/WaitlistModal";
 import heroPerson from "@/assets/hero-person.jpg";
@@ -75,7 +76,7 @@ const TEAM_FEATURES = ["Everything in Pro for all reps", "Manager team dashboard
 
 export default function Landing() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading, userRole } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [waitlistOpen, setWaitlistOpen] = useState(false);
   const [waitlistPlan, setWaitlistPlan] = useState<"pro" | "team">("pro");
@@ -85,6 +86,20 @@ export default function Landing() {
     window.addEventListener("scroll", h, { passive: true });
     return () => window.removeEventListener("scroll", h);
   }, []);
+
+  // Returning signed-in users land straight on their dashboard
+  useEffect(() => {
+    if (loading || !user) return;
+    if (userRole === "manager") navigate("/manager", { replace: true });
+    else if (userRole === "rep") navigate("/dashboard", { replace: true });
+    else navigate("/select-role", { replace: true });
+  }, [user, loading, userRole, navigate]);
+
+  const handleSignIn = async () => {
+    await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: window.location.origin,
+    });
+  };
 
   const openWaitlist = (plan: "pro" | "team") => { setWaitlistPlan(plan); setWaitlistOpen(true); };
 
@@ -116,7 +131,7 @@ export default function Landing() {
             {user ? (
               <Link to="/dashboard" className="hover:text-[#0D1117] transition-colors">Dashboard</Link>
             ) : (
-              <Link to="/get-started" className="hover:text-[#0D1117] transition-colors">Sign In</Link>
+              <button onClick={handleSignIn} className="hover:text-[#0D1117] transition-colors">Sign In</button>
             )}
           </div>
           <button
