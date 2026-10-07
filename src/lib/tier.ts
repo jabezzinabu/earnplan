@@ -1,17 +1,14 @@
 export type Tier = "free" | "pro" | "team";
 
-export function isProUser(tier: Tier | null | undefined): boolean {
-  return tier === "pro" || tier === "team";
+// Paywalls disabled: every user gets full access to all features.
+export function isProUser(_tier?: Tier | null): boolean {
+  return true;
 }
 
-export function isTeamUser(tier: Tier | null | undefined): boolean {
-  return tier === "team";
+export function isTeamUser(_tier?: Tier | null): boolean {
+  return true;
 }
 
-export function tierLabel(tier: Tier | null | undefined): string {
-  switch (tier) {
-    case "pro": return "Pro";
-    case "team": return "Team";
-    default: return "Free";
-  }
+export function tierLabel(_tier?: Tier | null): string {
+  return "Team";
 }

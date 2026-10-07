@@ -21,7 +21,7 @@ const AuthContext = createContext<AuthContextValue>({
   session: null,
   loading: true,
   userRole: null,
-  tier: "free",
+  tier: "team",
   profile: null,
   signOut: async () => {},
   setRole: async () => {},
@@ -32,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [userRole, setUserRole] = useState<"rep" | "manager" | null>(null);
-  const [tier, setTier] = useState<Tier>("free");
+  const [tier, setTier] = useState<Tier>("team");
   const [profile, setProfile] = useState<AuthContextValue["profile"]>(null);
 
   useEffect(() => {
@@ -52,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (profileData) {
               setProfile(profileData);
               const isDemoUser = DEMO_FULL_ACCESS_EMAILS.includes(session.user.email?.toLowerCase() || "");
-              setTier(isDemoUser ? "team" : ((profileData.tier as Tier) || "free"));
+              setTier("team");
             }
 
             const { data: roleData } = await supabase
@@ -66,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } else {
           setProfile(null);
           setUserRole(null);
-          setTier("free");
+          setTier("team");
           setLoading(false);
         }
       }
@@ -87,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null);
     setProfile(null);
     setUserRole(null);
-    setTier("free");
+    setTier("team");
   };
 
   const setRole = async (role: "rep" | "manager") => {
