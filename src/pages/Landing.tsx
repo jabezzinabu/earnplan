@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, ReactNode } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { lovable } from "@/integrations/lovable/index";
 import PricingCard from "@/components/ui/PricingCard";
 import WaitlistModal from "@/components/ui/WaitlistModal";
 import heroPerson from "@/assets/hero-person.jpg";
