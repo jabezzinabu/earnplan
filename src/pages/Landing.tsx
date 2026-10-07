@@ -130,7 +130,7 @@ export default function Landing() {
             {user ? (
               <Link to="/dashboard" className="hover:text-[#0D1117] transition-colors">Dashboard</Link>
             ) : (
-              <Link to="/get-started" className="hover:text-[#0D1117] transition-colors">Sign In</Link>
+              <button onClick={handleSignIn} className="hover:text-[#0D1117] transition-colors">Sign In</button>
             )}
           </div>
           <button
