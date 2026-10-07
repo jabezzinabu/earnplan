@@ -66,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } else {
           setProfile(null);
           setUserRole(null);
-          setTier("free");
+          setTier("team");
           setLoading(false);
         }
       }
@@ -87,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null);
     setProfile(null);
     setUserRole(null);
-    setTier("free");
+    setTier("team");
   };
 
   const setRole = async (role: "rep" | "manager") => {
