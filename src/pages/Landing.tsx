@@ -75,7 +75,7 @@ const TEAM_FEATURES = ["Everything in Pro for all reps", "Manager team dashboard
 
 export default function Landing() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading, userRole } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [waitlistOpen, setWaitlistOpen] = useState(false);
   const [waitlistPlan, setWaitlistPlan] = useState<"pro" | "team">("pro");
@@ -85,6 +85,20 @@ export default function Landing() {
     window.addEventListener("scroll", h, { passive: true });
     return () => window.removeEventListener("scroll", h);
   }, []);
+
+  // Returning signed-in users land straight on their dashboard
+  useEffect(() => {
+    if (loading || !user) return;
+    if (userRole === "manager") navigate("/manager", { replace: true });
+    else if (userRole === "rep") navigate("/dashboard", { replace: true });
+    else navigate("/select-role", { replace: true });
+  }, [user, loading, userRole, navigate]);
+
+  const handleSignIn = async () => {
+    await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: window.location.origin,
+    });
+  };
 
   const openWaitlist = (plan: "pro" | "team") => { setWaitlistPlan(plan); setWaitlistOpen(true); };
 
