@@ -16,3 +16,5 @@ Features include segment and industry presets for booking rates (with manual ove
 npm install
 npm run dev
 ```
+
+## License — Proprietary. This code is published for portfolio review only. All rights reserved.
